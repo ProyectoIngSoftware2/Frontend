@@ -21,7 +21,7 @@
 | `js/reservas-comun.js` | Catálogo, formulario de reserva y pantalla de detalle (compartido Admin/Cliente) |
 | `js/mis-reservas.js` | Recuerda en el navegador los códigos de reserva del cliente |
 | `login.js`, `js/registro.js` | Inicio de sesión y creación de cuenta |
-| `js/admin-*.js`, `js/cliente-*.js` | Un script por pantalla |
+| `js/admin-*.js`, `js/cliente-*.js` | Un script por pantalla (por ejemplo, `Admin/admin-usuarios.html` usa `js/admin-usuarios.js`) |
 
 ## Sesión
 
@@ -90,6 +90,8 @@ de seguridad de 50 páginas (10 000 registros).
 | Admin · Clientes | `GET /clientes`, `PATCH /clientes/{id}`, `DELETE /clientes/{id}` |
 | Admin · Mesas | `GET/POST /catalogo/mesas`, `PATCH/DELETE /catalogo/mesas/{id}` |
 | Admin · Platillos | `GET/POST /catalogo/platillos`, `PATCH/DELETE /catalogo/platillos/{id}` |
+| Admin · Usuarios | `GET/POST /usuarios`, `PATCH/DELETE /usuarios/{id}`, `GET /roles` |
+| Admin · Horarios y bloqueos | `GET/POST /catalogo/horarios`, `PATCH/DELETE /catalogo/horarios/{id}`, `GET/POST /catalogo/bloqueos`, `PATCH/DELETE /catalogo/bloqueos/{id}`, `GET /catalogo/mesas` |
 | Cliente · Inicio / Perfil | `GET/PATCH /clientes/{id_cliente}` |
 | Cliente · Nueva reserva | `GET /catalogo/mesas`, `GET /catalogo/platillos`, `POST /reservas` (sin `id_cliente`) |
 | Cliente · Consultar / Detalle | `GET /reservas/{codigo}`, `PATCH` / `DELETE /reservas/{codigo}` |

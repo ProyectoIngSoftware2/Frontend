@@ -83,13 +83,16 @@ El sistema maneja dos roles:
 Frontend/
 ├── login.html, login.js, login.css     Inicio de sesión
 ├── registro.html                       Registro de clientes
+├── estilos.css                         Estilos de toda la aplicación
 ├── Admin/                              Pantallas del administrador
 │   ├── admin-panel.html                Panel principal
+│   ├── admin-reservas.html             Listado y creación de reservas
+│   ├── admin-detalle-reserva.html      Detalle de una reserva
 │   ├── admin-clientes.html             Gestión de clientes
 │   ├── admin-mesas.html                Gestión de mesas
 │   ├── admin-platillos.html            Gestión de platillos
-│   ├── admin-reservas.html             Listado de reservas
-│   └── admin-detalle-reserva.html      Detalle de una reserva
+│   ├── admin-usuarios.html             Usuarios y roles
+│   └── admin-horarios.html             Horarios de atención y bloqueos
 ├── Cliente/                            Pantallas del cliente
 │   ├── cliente-inicio.html             Inicio del cliente
 │   ├── cliente-nueva-reserva.html      Crear una reserva
@@ -99,18 +102,13 @@ Frontend/
 │   ├── menu.html                       Menú del restaurante
 │   └── cliente.css                     Estilos del área de cliente
 ├── js/                                 Lógica de cada pantalla
-│   ├── api.js                          Cliente HTTP compartido (Gateway, token, errores)
+│   ├── api.js                          Cliente HTTP compartido (Gateway, token, sesión, paginación)
 │   ├── reservas-comun.js               Funciones comunes de reservas
-│   ├── admin-*.js                      Lógica de las pantallas de administrador
-│   ├── cliente-*.js                    Lógica de las pantallas de cliente
-│   ├── mis-reservas.js                 Listado de reservas del cliente
+│   ├── admin-*.js                      Una por pantalla de administrador
+│   ├── cliente-*.js                    Una por pantalla de cliente
+│   ├── mis-reservas.js                 Códigos de reserva recordados por el navegador
 │   └── registro.js                     Registro de clientes
-├── usuarios.html, usuarios.js          Gestión de usuarios y roles
-├── horarios.html, horarios.js          Horarios operativos y bloqueos
-├── catalogo.html, catalogo.js          Catálogo de mesas y platillos
-├── estilos.css, style.css,             Estilos generales y componentes comunes
-│   componentes.css
-└── docs/                               Documentación de diseño y requerimientos
+└── docs/                               Documentación (ver docs/conexion-backend.md)
 ```
 
 Convención de nombres: cada pantalla tiene su HTML y un archivo JS con el mismo
@@ -124,7 +122,7 @@ nombre (por ejemplo, `Admin/admin-mesas.html` usa `js/admin-mesas.js`).
 - **Mesas y platillos:** crear, editar, desactivar y reactivar.
 - **Reservas:** listado y detalle de reservas.
 - **Usuarios y roles:** crear usuarios, asignar rol (`administrador` o `cliente`),
-  editar, activar y desactivar. Consulta de roles.
+  editar, desactivar y reactivar. Consulta de roles.
 - **Horarios y bloqueos:** configurar horarios por día de la semana y registrar
   bloqueos por mesa o generales.
 
