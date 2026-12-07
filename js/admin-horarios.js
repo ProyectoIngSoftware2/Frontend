@@ -102,20 +102,17 @@ if (API.requerirRol('administrador')) {
     ]);
   }
 
-  async function cargarHorarios() {
-    API.filaMensaje(tbHorarios, 'Cargando horarios…');
-    try {
-      const horarios = await API.listarTodo('/api/v1/catalogo/horarios', paramsHorarios(), { publica: true });
-      if (!horarios.length) {
-        const hayFiltros = Object.values(paramsHorarios()).some(Boolean);
-        API.filaMensaje(tbHorarios, hayFiltros ? 'Ningún horario coincide con los filtros.' : 'Todavía no hay horarios configurados.');
-        return;
-      }
-      tbHorarios.replaceChildren(...horarios.map(filaHorario));
-    } catch (err) {
-      API.filaMensaje(tbHorarios, err.message);
-    }
-  }
+  const tablaHorarios = Paginacion.crear({
+    tbody: tbHorarios,
+    ruta: '/api/v1/catalogo/horarios',
+    params: paramsHorarios,
+    fila: filaHorario,
+    publica: true,
+    cargando: 'Cargando horarios…',
+    vacio: 'Todavía no hay horarios configurados.',
+    vacioFiltrado: 'Ningún horario coincide con los filtros.',
+  });
+  const cargarHorarios = () => tablaHorarios.cargar();
 
   function abrirHorario(h) {
     horarioEditando = h;
@@ -229,24 +226,19 @@ if (API.requerirRol('administrador')) {
     ]);
   }
 
-  async function cargarBloqueos() {
-    if (bFiltros.desde.value && bFiltros.hasta.value && bFiltros.hasta.value < bFiltros.desde.value) {
-      API.filaMensaje(tbBloqueos, 'La fecha "Hasta" debe ser igual o posterior a "Desde".');
-      return;
-    }
-    API.filaMensaje(tbBloqueos, 'Cargando bloqueos…');
-    try {
-      const bloqueos = await API.listarTodo('/api/v1/catalogo/bloqueos', paramsBloqueos(), { publica: true });
-      if (!bloqueos.length) {
-        const hayFiltros = Object.values(paramsBloqueos()).some(Boolean);
-        API.filaMensaje(tbBloqueos, hayFiltros ? 'Ningún bloqueo coincide con los filtros.' : 'No hay bloqueos registrados.');
-        return;
-      }
-      tbBloqueos.replaceChildren(...bloqueos.map(filaBloqueo));
-    } catch (err) {
-      API.filaMensaje(tbBloqueos, err.message);
-    }
-  }
+  const tablaBloqueos = Paginacion.crear({
+    tbody: tbBloqueos,
+    ruta: '/api/v1/catalogo/bloqueos',
+    params: paramsBloqueos,
+    fila: filaBloqueo,
+    publica: true,
+    cargando: 'Cargando bloqueos…',
+    vacio: 'No hay bloqueos registrados.',
+    vacioFiltrado: 'Ningún bloqueo coincide con los filtros.',
+    validar: (p) => (p.fecha_inicio && p.fecha_fin && p.fecha_fin < p.fecha_inicio
+      ? 'La fecha "Hasta" debe ser igual o posterior a "Desde".' : null),
+  });
+  const cargarBloqueos = () => tablaBloqueos.cargar();
 
   function abrirBloqueo(b) {
     bloqueoEditando = b;
@@ -315,10 +307,10 @@ if (API.requerirRol('administrador')) {
   if (window.location.hash === '#modal-bloqueo') abrirBloqueo(null);
   if (window.location.hash === '#modal-confirmar') API.cerrarModal();
 
-  Object.values(hFiltros).forEach((f) => f.addEventListener('change', cargarHorarios));
-  Object.values(bFiltros).forEach((f) => f.addEventListener('change', cargarBloqueos));
+  Object.values(hFiltros).forEach((f) => f.addEventListener('change', () => tablaHorarios.reiniciar()));
+  Object.values(bFiltros).forEach((f) => f.addEventListener('change', () => tablaBloqueos.reiniciar()));
   document.querySelectorAll('.filtros').forEach((f) => f.addEventListener('submit', (e) => e.preventDefault()));
 
-  cargarHorarios();
-  cargarMesas().then(cargarBloqueos);
+  tablaHorarios.reiniciar();
+  cargarMesas().then(() => tablaBloqueos.reiniciar());
 }

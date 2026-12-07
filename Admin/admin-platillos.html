@@ -43,15 +43,21 @@
         <div class="alerta alerta--exito is-hidden" role="status" style="margin-bottom: 14px;"><span>El platillo se registró.</span></div>
         <form class="filtros" action="#" method="get">
           <div class="field">
-          <label class="field__label" for="pf-q">Buscar</label>
-          <input id="pf-q" name="pf-q" type="search" class="field__input" placeholder="Nombre o descripción"  />
-          
-        </div>
+            <label class="field__label" for="pf-q">Nombre</label>
+            <input id="pf-q" type="search" class="field__input" placeholder="Buscar por nombre" />
+          </div>
           <div class="field">
-          <label class="field__label" for="pf-disp">Disponibilidad</label>
-          <select id="pf-disp" name="pf-disp" class="field__input"><option value="">Todos</option><option value="si">Disponibles</option><option value="no">No disponibles</option></select>
-          
-        </div>
+            <label class="field__label" for="pf-disp">Disponibilidad</label>
+            <select id="pf-disp" class="field__input"><option value="">Todos</option><option value="true">Disponibles</option><option value="false">No disponibles</option></select>
+          </div>
+          <div class="field">
+            <label class="field__label" for="pf-min">Precio mínimo (L)</label>
+            <input id="pf-min" type="number" min="0" step="0.01" class="field__input" placeholder="0.00" />
+          </div>
+          <div class="field">
+            <label class="field__label" for="pf-max">Precio máximo (L)</label>
+            <input id="pf-max" type="number" min="0" step="0.01" class="field__input" placeholder="0.00" />
+          </div>
         </form>
                 <div class="tabla-wrap">
         <table class="tabla">
@@ -111,6 +117,7 @@
     </div>
   </div>
   <script src="../js/api.js"></script>
+  <script src="../js/paginacion.js"></script>
   <script src="../js/reservas-comun.js"></script>
   <script src="../js/admin-platillos.js"></script>
 </body>

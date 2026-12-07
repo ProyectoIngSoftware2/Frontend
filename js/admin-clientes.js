@@ -3,8 +3,11 @@ if (API.requerirRol('administrador')) {
   const { el } = API;
   const tbody = document.getElementById('tb-clientes');
   const alertaExito = document.querySelector('.tarjeta > .alerta--exito');
-  const fq = document.getElementById('c-q');
-  const festado = document.getElementById('c-estado');
+  const filtros = {
+    nombre: document.getElementById('c-q'),
+    telefono: document.getElementById('c-tel'),
+    activo: document.getElementById('c-estado'),
+  };
   const formEditar = document.querySelector('#modal-editar form');
   const alertaEditar = formEditar.querySelector('.alerta--error');
   const formDesactivar = document.querySelector('#modal-desactivar form');
@@ -19,52 +22,41 @@ if (API.requerirRol('administrador')) {
     correo: document.getElementById('ed-correo'),
   };
 
-  let clientes = [];
   let seleccionado = null;
 
-  function pintar() {
-    const q = API.normalizar(fq.value.trim());
-    const estado = festado.value;
-    const visibles = clientes.filter((c) => {
-      if (estado === 'activos' && !c.activo) return false;
-      if (estado === 'inactivos' && c.activo) return false;
-      return !q || API.normalizar(`${c.nombre_completo} ${c.correo} ${c.telefono} ${c.numero_identidad || ''}`).includes(q);
-    });
-    if (!visibles.length) {
-      API.filaMensaje(tbody, clientes.length ? 'Ningún cliente coincide con la búsqueda.' : 'Todavía no hay clientes registrados.');
-      return;
+  function filaCliente(c) {
+    const acciones = [
+      el('a', { class: 'boton boton--pequeno', href: '#modal-editar', text: 'Editar', onclick: () => abrirEditar(c) }),
+    ];
+    if (c.activo) {
+      acciones.push(el('a', { class: 'boton boton--pequeno boton--peligro', href: '#modal-desactivar', text: 'Desactivar', onclick: () => abrirDesactivar(c) }));
     }
-    tbody.replaceChildren(
-      ...visibles.map((c) => {
-        const acciones = [
-          el('a', { class: 'boton boton--pequeno', href: '#modal-editar', text: 'Editar', onclick: () => abrirEditar(c) }),
-        ];
-        if (c.activo) {
-          acciones.push(el('a', { class: 'boton boton--pequeno boton--peligro', href: '#modal-desactivar', text: 'Desactivar', onclick: () => abrirDesactivar(c) }));
-        }
-        return API.fila([
-          ['Nombre', c.nombre_completo],
-          ['Correo', c.correo],
-          ['Teléfono', API.texto(c.telefono)],
-          ['Identidad', API.texto(c.numero_identidad)],
-          ['Registro', API.formatearFecha(c.fecha_registro, false)],
-          ['Estado', c.activo ? API.etiqueta('Activo', 'ok') : API.etiqueta('Inactivo', 'muted')],
-          ['Acciones', el('div', { class: 'tabla__acciones' }, acciones)],
-        ]);
-      })
-    );
+    return API.fila([
+      ['Nombre', c.nombre_completo],
+      ['Correo', c.correo],
+      ['Teléfono', API.texto(c.telefono)],
+      ['Identidad', API.texto(c.numero_identidad)],
+      ['Registro', API.formatearFecha(c.fecha_registro, false)],
+      ['Estado', c.activo ? API.etiqueta('Activo', 'ok') : API.etiqueta('Inactivo', 'muted')],
+      ['Acciones', el('div', { class: 'tabla__acciones' }, acciones)],
+    ]);
   }
 
-  async function cargar() {
-    API.filaMensaje(tbody, 'Cargando clientes…');
-    try {
-      clientes = (API.datos(await API.get('/api/v1/clientes')) || [])
-        .sort((a, b) => a.nombre_completo.localeCompare(b.nombre_completo, 'es'));
-      pintar();
-    } catch (err) {
-      API.filaMensaje(tbody, err.message);
-    }
-  }
+  // Filtros del backend (Sprint 6): nombre, telefono y activo.
+  const tabla = Paginacion.crear({
+    tbody,
+    ruta: '/api/v1/clientes',
+    params: () => ({
+      nombre: filtros.nombre.value.trim(),
+      telefono: filtros.telefono.value.trim(),
+      activo: filtros.activo.value,
+    }),
+    fila: filaCliente,
+    cargando: 'Cargando clientes…',
+    vacio: 'Todavía no hay clientes registrados.',
+    vacioFiltrado: 'Ningún cliente coincide con los filtros.',
+  });
+  const cargar = () => tabla.cargar();
 
   function abrirEditar(c) {
     seleccionado = c;
@@ -130,7 +122,8 @@ if (API.requerirRol('administrador')) {
   // Si alguien abre el modal desde la URL sin elegir un cliente, se cierra.
   if (['#modal-editar', '#modal-desactivar'].includes(window.location.hash)) API.cerrarModal();
 
-  [fq, festado].forEach((f) => f.addEventListener('input', pintar));
+  [filtros.nombre, filtros.telefono].forEach((f) => f.addEventListener('input', API.conRetraso(() => tabla.reiniciar())));
+  filtros.activo.addEventListener('change', () => tabla.reiniciar());
   document.querySelector('.filtros').addEventListener('submit', (e) => e.preventDefault());
-  cargar();
+  tabla.reiniciar();
 }

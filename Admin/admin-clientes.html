@@ -43,15 +43,17 @@
         <div class="alerta alerta--exito is-hidden" role="status" style="margin-bottom: 14px;"><span>Los datos del cliente se actualizaron.</span></div>
         <form class="filtros" action="#" method="get">
           <div class="field">
-          <label class="field__label" for="c-q">Buscar</label>
-          <input id="c-q" name="c-q" type="search" class="field__input" placeholder="Nombre, correo, teléfono o identidad"  />
-          
-        </div>
+            <label class="field__label" for="c-q">Nombre</label>
+            <input id="c-q" type="search" class="field__input" placeholder="Buscar por nombre" />
+          </div>
           <div class="field">
-          <label class="field__label" for="c-estado">Estado</label>
-          <select id="c-estado" name="c-estado" class="field__input"><option value="">Todos</option><option value="activos">Activos</option><option value="inactivos">Inactivos</option></select>
-          
-        </div>
+            <label class="field__label" for="c-tel">Teléfono</label>
+            <input id="c-tel" type="search" class="field__input" placeholder="Buscar por teléfono" />
+          </div>
+          <div class="field">
+            <label class="field__label" for="c-estado">Estado</label>
+            <select id="c-estado" class="field__input"><option value="">Todos</option><option value="true">Activos</option><option value="false">Inactivos</option></select>
+          </div>
         </form>
                 <div class="tabla-wrap">
         <table class="tabla">
@@ -117,6 +119,7 @@
     </div>
   </div>
   <script src="../js/api.js"></script>
+  <script src="../js/paginacion.js"></script>
   <script src="../js/admin-clientes.js"></script>
 </body>
 </html>

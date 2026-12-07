@@ -2,6 +2,7 @@
 // GET/POST /api/v1/usuarios · PATCH/DELETE /api/v1/usuarios/{id} · GET /api/v1/roles
 // POST acepta { correo, password, rol }; PATCH acepta { correo, rol, activo } (sin contraseña).
 // DELETE desactiva la cuenta; un administrador no puede desactivarse a sí mismo.
+// Listado paginado en el servidor con filtros rol, activo y correo (Sprint 6).
 if (API.requerirRol('administrador')) {
   const { el } = API;
   const ROLES = ['administrador', 'cliente'];
@@ -66,20 +67,16 @@ if (API.requerirRol('administrador')) {
     ]);
   }
 
-  async function cargar() {
-    API.filaMensaje(tbody, 'Cargando usuarios…');
-    try {
-      const usuarios = await API.listarTodo('/api/v1/usuarios', parametros());
-      if (!usuarios.length) {
-        const hayFiltros = Object.values(parametros()).some(Boolean);
-        API.filaMensaje(tbody, hayFiltros ? 'Ningún usuario coincide con los filtros.' : 'Todavía no hay usuarios registrados.');
-        return;
-      }
-      tbody.replaceChildren(...usuarios.map(filaUsuario));
-    } catch (err) {
-      API.filaMensaje(tbody, err.message);
-    }
-  }
+  const tabla = Paginacion.crear({
+    tbody,
+    ruta: '/api/v1/usuarios',
+    params: parametros,
+    fila: filaUsuario,
+    cargando: 'Cargando usuarios…',
+    vacio: 'Todavía no hay usuarios registrados.',
+    vacioFiltrado: 'Ningún usuario coincide con los filtros.',
+  });
+  const cargar = () => tabla.cargar();
 
   async function cargarRoles() {
     API.filaMensaje(tbodyRoles, 'Cargando roles…');
@@ -186,11 +183,10 @@ if (API.requerirRol('administrador')) {
   if (window.location.hash === '#modal-usuario') abrirForm(null);
   if (window.location.hash === '#modal-desactivar') API.cerrarModal();
 
-  const recargar = API.conRetraso(cargar);
-  filtros.correo.addEventListener('input', recargar);
-  [filtros.rol, filtros.activo].forEach((f) => f.addEventListener('change', cargar));
+  filtros.correo.addEventListener('input', API.conRetraso(() => tabla.reiniciar()));
+  [filtros.rol, filtros.activo].forEach((f) => f.addEventListener('change', () => tabla.reiniciar()));
   document.querySelector('.filtros').addEventListener('submit', (e) => e.preventDefault());
 
-  cargar();
+  tabla.reiniciar();
   cargarRoles();
 }

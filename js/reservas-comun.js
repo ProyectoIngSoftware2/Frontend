@@ -7,13 +7,14 @@
 const Reservas = (() => {
   const { el } = API;
 
-  // Catálogo público (no necesita token).
+  // Catálogo público (no necesita token). Se recorren todas las páginas:
+  // desde el Sprint 6 un GET sin limit devuelve solo los primeros 50.
   async function cargarMesas() {
-    return API.datos(await API.get('/api/v1/catalogo/mesas', { publica: true })) || [];
+    return API.listarTodo('/api/v1/catalogo/mesas', {}, { publica: true });
   }
 
   async function cargarPlatillos() {
-    return API.datos(await API.get('/api/v1/catalogo/platillos', { publica: true })) || [];
+    return API.listarTodo('/api/v1/catalogo/platillos', {}, { publica: true });
   }
 
   const mesaUsable = (m) => m.activa && m.estado === 'disponible';

@@ -43,15 +43,17 @@
         <div class="alerta alerta--exito is-hidden" role="status" style="margin-bottom: 14px;"><span>La mesa se registró.</span></div>
         <form class="filtros" action="#" method="get">
           <div class="field">
-          <label class="field__label" for="mf-q">Buscar</label>
-          <input id="mf-q" name="mf-q" type="search" class="field__input" placeholder="Número o ubicación"  />
-          
-        </div>
+            <label class="field__label" for="mf-estado">Estado</label>
+            <select id="mf-estado" class="field__input"><option value="">Todos</option><option value="disponible">Disponible</option><option value="ocupada">Ocupada</option><option value="mantenimiento">Mantenimiento</option></select>
+          </div>
           <div class="field">
-          <label class="field__label" for="mf-estado">Estado</label>
-          <select id="mf-estado" name="mf-estado" class="field__input"><option value="">Todos</option><option value="disponible">Disponible</option><option value="mantenimiento">Mantenimiento</option></select>
-          
-        </div>
+            <label class="field__label" for="mf-capacidad">Capacidad mínima</label>
+            <input id="mf-capacidad" type="number" min="1" step="1" class="field__input" placeholder="Personas" />
+          </div>
+          <div class="field">
+            <label class="field__label" for="mf-activa">Activa</label>
+            <select id="mf-activa" class="field__input"><option value="">Todas</option><option value="true">Activas</option><option value="false">Inactivas</option></select>
+          </div>
         </form>
                 <div class="tabla-wrap">
         <table class="tabla">
@@ -120,6 +122,7 @@
     </div>
   </div>
   <script src="../js/api.js"></script>
+  <script src="../js/paginacion.js"></script>
   <script src="../js/reservas-comun.js"></script>
   <script src="../js/admin-mesas.js"></script>
 </body>

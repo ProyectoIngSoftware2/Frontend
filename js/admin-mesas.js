@@ -3,8 +3,11 @@ if (API.requerirRol('administrador')) {
   const { el } = API;
   const tbody = document.getElementById('tb-mesas');
   const alertaExito = document.querySelector('.tarjeta > .alerta--exito');
-  const fq = document.getElementById('mf-q');
-  const festado = document.getElementById('mf-estado');
+  const filtros = {
+    estado: document.getElementById('mf-estado'),
+    capacidad: document.getElementById('mf-capacidad'),
+    activa: document.getElementById('mf-activa'),
+  };
   const modalTitulo = document.querySelector('#modal-mesa .modal__cab h2');
   const form = document.querySelector('#modal-mesa form');
   const alertaForm = form.querySelector('.alerta--error');
@@ -20,48 +23,48 @@ if (API.requerirRol('administrador')) {
   const alertaDesactivar = el('div', { class: 'alerta alerta--error is-hidden', role: 'alert' }, [el('span')]);
   formDesactivar.prepend(alertaDesactivar);
 
-  let mesas = [];
   let editando = null; // null = nueva mesa
 
-  function pintar() {
-    const q = API.normalizar(fq.value.trim());
-    const estado = festado.value;
-    const visibles = mesas.filter((m) =>
-      (!estado || m.estado === estado) &&
-      (!q || API.normalizar(`${m.numero_mesa} ${m.ubicacion || ''}`).includes(q)));
+  const ESTADO_MESA = {
+    disponible: ['Disponible', 'ok'],
+    ocupada: ['Ocupada', 'info'],
+    mantenimiento: ['Mantenimiento', 'warn'],
+  };
 
-    if (!visibles.length) {
-      API.filaMensaje(tbody, mesas.length ? 'Ninguna mesa coincide con la búsqueda.' : 'Todavía no hay mesas registradas.');
-      return;
+  function filaMesa(m) {
+    const acciones = [el('a', { class: 'boton boton--pequeno', href: '#modal-mesa', text: 'Editar', onclick: () => abrirForm(m) })];
+    if (m.activa) {
+      acciones.push(el('a', { class: 'boton boton--pequeno boton--peligro', href: '#modal-desactivar', text: 'Desactivar', onclick: () => abrirDesactivar(m) }));
     }
-    tbody.replaceChildren(
-      ...visibles.map((m) => {
-        const acciones = [el('a', { class: 'boton boton--pequeno', href: '#modal-mesa', text: 'Editar', onclick: () => abrirForm(m) })];
-        if (m.activa) {
-          acciones.push(el('a', { class: 'boton boton--pequeno boton--peligro', href: '#modal-desactivar', text: 'Desactivar', onclick: () => abrirDesactivar(m) }));
-        }
-        return API.fila([
-          ['Mesa', `Mesa ${m.numero_mesa}`],
-          ['Capacidad', String(m.capacidad)],
-          ['Ubicación', API.texto(m.ubicacion)],
-          ['Estado', m.estado === 'disponible' ? API.etiqueta('Disponible', 'ok') : API.etiqueta('Mantenimiento', 'warn')],
-          ['Activa', m.activa ? API.etiqueta('Activa', 'ok') : API.etiqueta('Inactiva', 'muted')],
-          ['Acciones', el('div', { class: 'tabla__acciones' }, acciones)],
-        ]);
-      })
-    );
+    const [textoEstado, variante] = ESTADO_MESA[m.estado] || [API.texto(m.estado), 'muted'];
+    return API.fila([
+      ['Mesa', `Mesa ${m.numero_mesa}`],
+      ['Capacidad', String(m.capacidad)],
+      ['Ubicación', API.texto(m.ubicacion)],
+      ['Estado', API.etiqueta(textoEstado, variante)],
+      ['Activa', m.activa ? API.etiqueta('Activa', 'ok') : API.etiqueta('Inactiva', 'muted')],
+      ['Acciones', el('div', { class: 'tabla__acciones' }, acciones)],
+    ]);
   }
 
-  async function cargar() {
-    API.filaMensaje(tbody, 'Cargando mesas…');
-    try {
-      mesas = (await Reservas.cargarMesas())
-        .sort((a, b) => String(a.numero_mesa).localeCompare(String(b.numero_mesa), 'es', { numeric: true }));
-      pintar();
-    } catch (err) {
-      API.filaMensaje(tbody, err.message);
-    }
-  }
+  // Filtros del backend (Sprint 6): estado, capacidad_min y activa.
+  const tabla = Paginacion.crear({
+    tbody,
+    ruta: '/api/v1/catalogo/mesas',
+    publica: true,
+    params: () => ({
+      estado: filtros.estado.value,
+      capacidad_min: filtros.capacidad.value,
+      activa: filtros.activa.value,
+    }),
+    validar: (p) => (p.capacidad_min && !(Number.isInteger(Number(p.capacidad_min)) && Number(p.capacidad_min) >= 1)
+      ? 'La capacidad mínima debe ser un número entero mayor que 0.' : null),
+    fila: filaMesa,
+    cargando: 'Cargando mesas…',
+    vacio: 'Todavía no hay mesas registradas.',
+    vacioFiltrado: 'Ninguna mesa coincide con los filtros.',
+  });
+  const cargar = () => tabla.cargar();
 
   function abrirForm(m) {
     editando = m;
@@ -138,7 +141,8 @@ if (API.requerirRol('administrador')) {
   if (window.location.hash === '#modal-mesa') abrirForm(null);
   if (window.location.hash === '#modal-desactivar') API.cerrarModal();
 
-  [fq, festado].forEach((f) => f.addEventListener('input', pintar));
+  filtros.capacidad.addEventListener('input', API.conRetraso(() => tabla.reiniciar()));
+  [filtros.estado, filtros.activa].forEach((f) => f.addEventListener('change', () => tabla.reiniciar()));
   document.querySelector('.filtros').addEventListener('submit', (e) => e.preventDefault());
-  cargar();
+  tabla.reiniciar();
 }

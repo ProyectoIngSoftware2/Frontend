@@ -40,27 +40,36 @@
         <a class="boton boton--primario" href="#modal-nueva">Nueva reserva</a>
       </div>
       <section class="tarjeta">
-        <form class="filtros" action="#" method="get">
+        <form class="filtros" action="#" method="get" id="form-filtros">
           <div class="field">
-          <label class="field__label" for="f-q">Buscar</label>
-          <input id="f-q" name="f-q" type="search" class="field__input" placeholder="Código, cliente o correo"  />
-          
-        </div>
+            <label class="field__label" for="f-estado">Estado</label>
+            <select id="f-estado" class="field__input"><option value="">Todos</option><option value="pendiente">Pendiente</option><option value="aprobada">Aprobada</option><option value="confirmada">Confirmada</option><option value="rechazada">Rechazada</option><option value="cancelada">Cancelada</option><option value="completada">Completada</option></select>
+          </div>
           <div class="field">
-          <label class="field__label" for="f-estado">Estado</label>
-          <select id="f-estado" name="f-estado" class="field__input"><option value="">Todos</option><option value="pendiente">Pendiente</option><option value="aprobada">Aprobada</option><option value="confirmada">Confirmada</option><option value="rechazada">Rechazada</option><option value="cancelada">Cancelada</option><option value="completada">Completada</option></select>
-          
-        </div>
+            <label class="field__label" for="f-desde">Desde</label>
+            <input id="f-desde" type="date" class="field__input" />
+          </div>
           <div class="field">
-          <label class="field__label" for="f-desde">Desde</label>
-          <input id="f-desde" name="f-desde" type="date" class="field__input" placeholder=""  />
-          
-        </div>
+            <label class="field__label" for="f-hasta">Hasta</label>
+            <input id="f-hasta" type="date" class="field__input" />
+          </div>
           <div class="field">
-          <label class="field__label" for="f-hasta">Hasta</label>
-          <input id="f-hasta" name="f-hasta" type="date" class="field__input" placeholder=""  />
-          
-        </div>
+            <label class="field__label" for="f-cliente">Cliente</label>
+            <select id="f-cliente" class="field__input"><option value="">Todos</option></select>
+          </div>
+          <div class="field">
+            <label class="field__label" for="f-mesa">Mesa</label>
+            <select id="f-mesa" class="field__input"><option value="">Todas</option></select>
+          </div>
+        </form>
+        <form class="filtros" action="#" method="get" id="form-codigo">
+          <div class="field">
+            <label class="field__label" for="f-codigo">Ir a una reserva por código</label>
+            <input id="f-codigo" type="search" class="field__input" placeholder="Ej. PS-20261125-000010" autocomplete="off" />
+          </div>
+          <div class="field" style="flex: 0 0 auto; min-width: 0;">
+            <button type="submit" class="boton">Abrir</button>
+          </div>
         </form>
                 <div class="tabla-wrap">
         <table class="tabla">
@@ -138,6 +147,7 @@
     </div>
   </div>
   <script src="../js/api.js"></script>
+  <script src="../js/paginacion.js"></script>
   <script src="../js/reservas-comun.js"></script>
   <script src="../js/admin-reservas.js"></script>
 </body>

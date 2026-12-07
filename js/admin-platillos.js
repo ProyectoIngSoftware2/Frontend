@@ -3,8 +3,12 @@ if (API.requerirRol('administrador')) {
   const { el } = API;
   const tbody = document.getElementById('tb-platillos');
   const alertaExito = document.querySelector('.tarjeta > .alerta--exito');
-  const fq = document.getElementById('pf-q');
-  const fdisp = document.getElementById('pf-disp');
+  const filtros = {
+    nombre: document.getElementById('pf-q'),
+    disponible: document.getElementById('pf-disp'),
+    min: document.getElementById('pf-min'),
+    max: document.getElementById('pf-max'),
+  };
   const modalTitulo = document.querySelector('#modal-platillo .modal__cab h2');
   const form = document.querySelector('#modal-platillo form');
   const alertaForm = form.querySelector('.alerta--error');
@@ -19,46 +23,48 @@ if (API.requerirRol('administrador')) {
   const alertaQuitar = el('div', { class: 'alerta alerta--error is-hidden', role: 'alert' }, [el('span')]);
   formQuitar.prepend(alertaQuitar);
 
-  let platillos = [];
   let editando = null;
 
-  function pintar() {
-    const q = API.normalizar(fq.value.trim());
-    const disp = fdisp.value;
-    const visibles = platillos.filter((p) =>
-      (!disp || (disp === 'si') === Boolean(p.disponible)) &&
-      (!q || API.normalizar(`${p.nombre} ${p.descripcion || ''}`).includes(q)));
-
-    if (!visibles.length) {
-      API.filaMensaje(tbody, platillos.length ? 'Ningún platillo coincide con la búsqueda.' : 'Todavía no hay platillos registrados.');
-      return;
+  function filaPlatillo(p) {
+    const acciones = [el('a', { class: 'boton boton--pequeno', href: '#modal-platillo', text: 'Editar', onclick: () => abrirForm(p) })];
+    if (p.disponible) {
+      acciones.push(el('a', { class: 'boton boton--pequeno boton--peligro', href: '#modal-quitar', text: 'Quitar del menú', onclick: () => abrirQuitar(p) }));
     }
-    tbody.replaceChildren(
-      ...visibles.map((p) => {
-        const acciones = [el('a', { class: 'boton boton--pequeno', href: '#modal-platillo', text: 'Editar', onclick: () => abrirForm(p) })];
-        if (p.disponible) {
-          acciones.push(el('a', { class: 'boton boton--pequeno boton--peligro', href: '#modal-quitar', text: 'Quitar del menú', onclick: () => abrirQuitar(p) }));
-        }
-        return API.fila([
-          ['Platillo', p.nombre],
-          ['Descripción', API.texto(p.descripcion)],
-          ['Precio', API.formatearPrecio(p.precio)],
-          ['Disponibilidad', p.disponible ? API.etiqueta('Disponible', 'ok') : API.etiqueta('No disponible', 'muted')],
-          ['Acciones', el('div', { class: 'tabla__acciones' }, acciones)],
-        ]);
-      })
-    );
+    return API.fila([
+      ['Platillo', p.nombre],
+      ['Descripción', API.texto(p.descripcion)],
+      ['Precio', API.formatearPrecio(p.precio)],
+      ['Disponibilidad', p.disponible ? API.etiqueta('Disponible', 'ok') : API.etiqueta('No disponible', 'muted')],
+      ['Acciones', el('div', { class: 'tabla__acciones' }, acciones)],
+    ]);
   }
 
-  async function cargar() {
-    API.filaMensaje(tbody, 'Cargando platillos…');
-    try {
-      platillos = (await Reservas.cargarPlatillos()).sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'));
-      pintar();
-    } catch (err) {
-      API.filaMensaje(tbody, err.message);
-    }
-  }
+  // Filtros del backend (Sprint 6): nombre, disponible, precio_min y precio_max.
+  const tabla = Paginacion.crear({
+    tbody,
+    ruta: '/api/v1/catalogo/platillos',
+    publica: true,
+    params: () => ({
+      nombre: filtros.nombre.value.trim(),
+      disponible: filtros.disponible.value,
+      precio_min: filtros.min.value,
+      precio_max: filtros.max.value,
+    }),
+    validar: (q) => {
+      const min = q.precio_min === '' ? null : Number(q.precio_min);
+      const max = q.precio_max === '' ? null : Number(q.precio_max);
+      if ((min !== null && (Number.isNaN(min) || min < 0)) || (max !== null && (Number.isNaN(max) || max < 0))) {
+        return 'Los precios del filtro deben ser números iguales o mayores que 0.';
+      }
+      if (min !== null && max !== null && min > max) return 'El precio mínimo no puede ser mayor que el máximo.';
+      return null;
+    },
+    fila: filaPlatillo,
+    cargando: 'Cargando platillos…',
+    vacio: 'Todavía no hay platillos registrados.',
+    vacioFiltrado: 'Ningún platillo coincide con los filtros.',
+  });
+  const cargar = () => tabla.cargar();
 
   function abrirForm(p) {
     editando = p;
@@ -139,7 +145,8 @@ if (API.requerirRol('administrador')) {
   if (window.location.hash === '#modal-platillo') abrirForm(null);
   if (window.location.hash === '#modal-quitar') API.cerrarModal();
 
-  [fq, fdisp].forEach((f) => f.addEventListener('input', pintar));
+  [filtros.nombre, filtros.min, filtros.max].forEach((f) => f.addEventListener('input', API.conRetraso(() => tabla.reiniciar())));
+  filtros.disponible.addEventListener('change', () => tabla.reiniciar());
   document.querySelector('.filtros').addEventListener('submit', (e) => e.preventDefault());
-  cargar();
+  tabla.reiniciar();
 }

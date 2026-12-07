@@ -78,20 +78,49 @@ const pendientes = await API.contar('/api/v1/reservas', { estado: 'pendiente' })
 `API.listarTodo` recorre las páginas mientras `has_more` sea `true`, con un tope
 de seguridad de 50 páginas (10 000 registros).
 
+### Tablas paginadas: `js/paginacion.js`
+
+Las tablas del administrador usan `Paginacion.crear(...)`, que pide cada página
+al backend, dibuja "Mostrando 1–50 de 123 · Página 1 de 3" con los botones
+**Anterior / Siguiente**, y muestra los mensajes de carga, vacío y error.
+
+```js
+const tabla = Paginacion.crear({
+  tbody: document.getElementById('tb-usuarios'),
+  ruta: '/api/v1/usuarios',
+  params: () => ({ rol: selRol.value, activo: selActivo.value, correo: inputCorreo.value.trim() }),
+  fila: (u) => API.fila([...]),
+  vacio: 'Todavía no hay usuarios registrados.',
+  vacioFiltrado: 'Ningún usuario coincide con los filtros.',
+});
+selRol.addEventListener('change', () => tabla.reiniciar());                // vuelve a la página 1
+inputCorreo.addEventListener('input', API.conRetraso(() => tabla.reiniciar())); // espera 400 ms al escribir
+tabla.reiniciar();
+```
+
+Reglas:
+
+- Los filtros se envían al backend; **ninguna tabla filtra en el navegador**.
+- Los campos de texto esperan 400 ms antes de consultar (`API.conRetraso`).
+- Los selectores (clientes, mesas, platillos) usan `API.listarTodo`.
+- Fechas `fecha_inicio` / `fecha_fin` en formato `YYYY-MM-DD`; `fecha_fin` incluye
+  todo ese día (el backend compara contra `fecha_fin + 1 día`).
+- Booleanos (`activo`, `activa`, `disponible`) se envían como `true` o `false`.
+
 ## Endpoints que usa cada pantalla
 
 | Pantalla | Endpoints |
 |---|---|
 | Login | `POST /api/v1/auth/login` |
 | Crear cuenta | `POST /api/v1/clientes` + login automático |
-| Admin · Panel | `GET /reservas`, `GET /clientes`, `GET /catalogo/mesas`, `GET /catalogo/platillos` |
-| Admin · Reservas | `GET /reservas`, `GET /clientes`, `POST /reservas` (con `id_cliente`) |
+| Admin · Panel | Contadores con `limit=1` y `pagination.total`: `GET /reservas?estado=…`, `GET /clientes?activo=true`, `GET /catalogo/mesas?activa=true&estado=disponible`, `GET /catalogo/platillos?disponible=true`. Próximas: `GET /reservas?fecha_inicio=<hoy>` y `GET /clientes/{id}` |
+| Admin · Reservas | `GET /reservas` paginado con `estado`, `fecha_inicio`, `fecha_fin`, `id_cliente`, `id_mesa`; `GET /clientes` completo para nombres y selector; `POST /reservas` (con `id_cliente`) |
 | Admin · Detalle | `GET /reservas/{codigo}`, `GET /clientes/{id}`, `PATCH /reservas/{codigo}` (estado y datos), `DELETE /reservas/{codigo}` |
-| Admin · Clientes | `GET /clientes`, `PATCH /clientes/{id}`, `DELETE /clientes/{id}` |
-| Admin · Mesas | `GET/POST /catalogo/mesas`, `PATCH/DELETE /catalogo/mesas/{id}` |
-| Admin · Platillos | `GET/POST /catalogo/platillos`, `PATCH/DELETE /catalogo/platillos/{id}` |
-| Admin · Usuarios | `GET/POST /usuarios`, `PATCH/DELETE /usuarios/{id}`, `GET /roles` |
-| Admin · Horarios y bloqueos | `GET/POST /catalogo/horarios`, `PATCH/DELETE /catalogo/horarios/{id}`, `GET/POST /catalogo/bloqueos`, `PATCH/DELETE /catalogo/bloqueos/{id}`, `GET /catalogo/mesas` |
+| Admin · Clientes | `GET /clientes` paginado con `nombre`, `telefono`, `activo`; `PATCH /clientes/{id}`, `DELETE /clientes/{id}` |
+| Admin · Mesas | `GET /catalogo/mesas` paginado con `estado`, `capacidad_min`, `activa`; `POST`, `PATCH/DELETE /catalogo/mesas/{id}` |
+| Admin · Platillos | `GET /catalogo/platillos` paginado con `nombre`, `disponible`, `precio_min`, `precio_max`; `POST`, `PATCH/DELETE /catalogo/platillos/{id}` |
+| Admin · Usuarios | `GET /usuarios` paginado con `rol`, `activo`, `correo`; `POST`, `PATCH/DELETE /usuarios/{id}`; `GET /roles` |
+| Admin · Horarios y bloqueos | `GET /catalogo/horarios` paginado con `dia_semana`, `activo`; `GET /catalogo/bloqueos` paginado con `id_mesa`, `fecha_inicio`, `fecha_fin`; `POST`, `PATCH/DELETE` de cada uno; `GET /catalogo/mesas` completo |
 | Cliente · Inicio / Perfil | `GET/PATCH /clientes/{id_cliente}` |
 | Cliente · Nueva reserva | `GET /catalogo/mesas`, `GET /catalogo/platillos`, `POST /reservas` (sin `id_cliente`) |
 | Cliente · Consultar / Detalle | `GET /reservas/{codigo}`, `PATCH` / `DELETE /reservas/{codigo}` |
