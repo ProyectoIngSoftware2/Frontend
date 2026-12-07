@@ -32,6 +32,9 @@ const Paginacion = (() => {
     publica = false,
     limite = API.LIMITE_POR_DEFECTO,
     validar = () => null, // devuelve un mensaje de error si los filtros no son válidos
+    // Para respuestas con otra forma (p. ej. reportes): recibe los parámetros
+    // y debe devolver { datos, paginacion } como API.listarPagina.
+    obtener = (p) => API.listarPagina(ruta, p, { publica }),
     alCargar = () => {}, // recibe { datos, paginacion } después de cada carga
   }) {
     let offset = 0;
@@ -60,7 +63,7 @@ const Paginacion = (() => {
       anterior.disabled = true;
       siguiente.disabled = true;
       try {
-        const resultado = await API.listarPagina(ruta, { ...filtros, limit: limite, offset }, { publica });
+        const resultado = await obtener({ ...filtros, limit: limite, offset });
         if (id !== peticionActual) return;
         const { datos, paginacion } = resultado;
 

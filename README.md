@@ -92,7 +92,8 @@ Frontend/
 │   ├── admin-mesas.html                Gestión de mesas
 │   ├── admin-platillos.html            Gestión de platillos
 │   ├── admin-usuarios.html             Usuarios y roles
-│   └── admin-horarios.html             Horarios de atención y bloqueos
+│   ├── admin-horarios.html             Horarios de atención y bloqueos
+│   └── admin-reportes.html             Reporte de reservas con exportación a CSV
 ├── Cliente/                            Pantallas del cliente
 │   ├── cliente-inicio.html             Inicio del cliente
 │   ├── cliente-nueva-reserva.html      Crear una reserva
@@ -103,6 +104,7 @@ Frontend/
 │   └── cliente.css                     Estilos del área de cliente
 ├── js/                                 Lógica de cada pantalla
 │   ├── api.js                          Cliente HTTP compartido (Gateway, token, sesión, paginación)
+│   ├── paginacion.js                   Tablas paginadas con filtros del servidor
 │   ├── reservas-comun.js               Funciones comunes de reservas
 │   ├── admin-*.js                      Una por pantalla de administrador
 │   ├── cliente-*.js                    Una por pantalla de cliente

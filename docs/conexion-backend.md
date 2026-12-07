@@ -120,6 +120,7 @@ Reglas:
 | Admin · Mesas | `GET /catalogo/mesas` paginado con `estado`, `capacidad_min`, `activa`; `POST`, `PATCH/DELETE /catalogo/mesas/{id}` |
 | Admin · Platillos | `GET /catalogo/platillos` paginado con `nombre`, `disponible`, `precio_min`, `precio_max`; `POST`, `PATCH/DELETE /catalogo/platillos/{id}` |
 | Admin · Usuarios | `GET /usuarios` paginado con `rol`, `activo`, `correo`; `POST`, `PATCH/DELETE /usuarios/{id}`; `GET /roles` |
+| Admin · Reportes | `GET /reportes/reservas` con `fecha_inicio`, `fecha_fin`, `estado`, `id_cliente`, `id_mesa`, `limit`, `offset`; `GET /clientes` y `GET /catalogo/mesas` completos para nombres. El CSV recorre todas las páginas del mismo reporte |
 | Admin · Horarios y bloqueos | `GET /catalogo/horarios` paginado con `dia_semana`, `activo`; `GET /catalogo/bloqueos` paginado con `id_mesa`, `fecha_inicio`, `fecha_fin`; `POST`, `PATCH/DELETE` de cada uno; `GET /catalogo/mesas` completo |
 | Cliente · Inicio / Perfil | `GET/PATCH /clientes/{id_cliente}` |
 | Cliente · Nueva reserva | `GET /catalogo/mesas`, `GET /catalogo/platillos`, `POST /reservas` (sin `id_cliente`) |
