@@ -25,32 +25,41 @@ const API = (() => {
   };
   const CLAVES_SESION = ['token', 'rol', 'correo', 'id_usuario', 'id_cliente', 'id_administrador', 'expira'];
 
+  // Único lugar donde se guarda la sesión. Para usar sessionStorage
+  // (la sesión se borra al cerrar la pestaña) basta cambiar esta línea.
+  const ALMACEN = window.localStorage;
+
   // ----- Sesión ------------------------------------------------------
 
   function guardarSesion(datos) {
-    localStorage.setItem('token', datos.access_token);
-    localStorage.setItem('rol', datos.rol);
-    localStorage.setItem('correo', datos.correo || '');
-    localStorage.setItem('id_usuario', datos.id_usuario ?? '');
-    localStorage.setItem('id_cliente', datos.id_cliente ?? '');
-    localStorage.setItem('id_administrador', datos.id_administrador ?? '');
+    ALMACEN.setItem('token', datos.access_token);
+    ALMACEN.setItem('rol', datos.rol);
+    ALMACEN.setItem('correo', datos.correo || '');
+    ALMACEN.setItem('id_usuario', datos.id_usuario ?? '');
+    ALMACEN.setItem('id_cliente', datos.id_cliente ?? '');
+    ALMACEN.setItem('id_administrador', datos.id_administrador ?? '');
     const segundos = Number(datos.expires_in) || 3600;
-    localStorage.setItem('expira', String(Date.now() + segundos * 1000));
+    ALMACEN.setItem('expira', String(Date.now() + segundos * 1000));
+  }
+
+  // Actualiza un dato de la sesión (por ejemplo, el correo tras editar el perfil).
+  function actualizarSesion(clave, valor) {
+    if (CLAVES_SESION.includes(clave)) ALMACEN.setItem(clave, valor ?? '');
   }
 
   function limpiarSesion() {
-    CLAVES_SESION.forEach((k) => localStorage.removeItem(k));
+    CLAVES_SESION.forEach((k) => ALMACEN.removeItem(k));
   }
 
   function sesion() {
     const numero = (k) => {
-      const v = localStorage.getItem(k);
+      const v = ALMACEN.getItem(k);
       return v === null || v === '' ? null : Number(v);
     };
     return {
-      token: localStorage.getItem('token'),
-      rol: localStorage.getItem('rol'),
-      correo: localStorage.getItem('correo') || '',
+      token: ALMACEN.getItem('token'),
+      rol: ALMACEN.getItem('rol'),
+      correo: ALMACEN.getItem('correo') || '',
       id_usuario: numero('id_usuario'),
       id_cliente: numero('id_cliente'),
       id_administrador: numero('id_administrador'),
@@ -72,7 +81,7 @@ const API = (() => {
   // Llamar al inicio de cada página protegida: API.requerirRol('administrador')
   function requerirRol(rol) {
     if (!sesionVigente()) {
-      cerrarSesion(localStorage.getItem('token') ? 'expirada' : '');
+      cerrarSesion(ALMACEN.getItem('token') ? 'expirada' : '');
       return false;
     }
     const s = sesion();
@@ -123,6 +132,9 @@ const API = (() => {
     'Email or identity number already registered': 'Ese correo o número de identidad ya está registrado.',
     'Database connection failed': 'No hay conexión con la base de datos. Intenta más tarde.',
     'Internal server error': 'Ocurrió un error en el servidor. Intenta de nuevo.',
+    "Query parameter 'limit' must be an integer": 'El tamaño de página no es válido.',
+    "Query parameter 'offset' must be an integer": 'La página solicitada no es válida.',
+    "Query parameter 'offset' must be >= 0": 'La página solicitada no es válida.',
   };
 
   const CAMPOS = {
@@ -151,6 +163,7 @@ const API = (() => {
         return 'El servicio no está disponible. Intenta más tarde.';
       }
       if (/^Dish \d+ does not exist$/.test(detail)) return 'Uno de los platillos ya no existe.';
+      if (/^Query parameter 'limit' must be between/.test(detail)) return 'El tamaño de página debe estar entre 1 y 200.';
       return detail; // mensajes de reglas de la BD (ya vienen en español)
     }
     switch (status) {
@@ -169,7 +182,7 @@ const API = (() => {
 
   async function request(metodo, ruta, cuerpo, { publica = false } = {}) {
     const headers = { Accept: 'application/json' };
-    const token = localStorage.getItem('token');
+    const token = ALMACEN.getItem('token');
     if (token && !publica) headers.Authorization = `Bearer ${token}`;
     if (cuerpo !== undefined) headers['Content-Type'] = 'application/json';
 
@@ -198,6 +211,73 @@ const API = (() => {
 
   // El backend envuelve todo en { data: ... }
   const datos = (r) => (r && 'data' in r ? r.data : r);
+
+  // ----- Paginación (contrato del Sprint 6) ----------------------------
+  // GET de listado acepta ?limit= (1-200, defecto 50) y ?offset= (>= 0) y
+  // responde { data: [...], pagination: { limit, offset, total, has_more } }.
+
+  const LIMITE_POR_DEFECTO = 50;
+  const LIMITE_MAXIMO = 200;
+
+  // Arma "?a=1&b=2" ignorando valores vacíos, null o undefined.
+  function queryString(params = {}) {
+    const q = new URLSearchParams();
+    Object.entries(params).forEach(([k, v]) => {
+      if (v === undefined || v === null || v === '') return;
+      q.append(k, String(v));
+    });
+    const texto = q.toString();
+    return texto ? `?${texto}` : '';
+  }
+
+  // Una sola página: { datos, paginacion }.
+  //   API.listarPagina('/api/v1/usuarios', { rol: 'cliente', limit: 50, offset: 0 })
+  async function listarPagina(ruta, params = {}, opc) {
+    const limit = params.limit ?? LIMITE_POR_DEFECTO;
+    const offset = params.offset ?? 0;
+    const r = await request('GET', `${ruta}${queryString({ ...params, limit, offset })}`, undefined, opc);
+    const lista = Array.isArray(r && r.data) ? r.data : [];
+    const p = (r && r.pagination) || {};
+    return {
+      datos: lista,
+      paginacion: {
+        limit: Number(p.limit ?? limit),
+        offset: Number(p.offset ?? offset),
+        total: Number(p.total ?? lista.length),
+        has_more: Boolean(p.has_more),
+      },
+    };
+  }
+
+  // Todas las páginas (para selectores y catálogos): recorre con limit=200
+  // mientras has_more sea true. Tiene un tope de seguridad de 50 páginas.
+  //   const mesas = await API.listarTodo('/api/v1/catalogo/mesas', { activa: true }, { publica: true });
+  async function listarTodo(ruta, params = {}, opc) {
+    const todos = [];
+    let offset = 0;
+    for (let i = 0; i < 50; i += 1) {
+      const { datos: pagina, paginacion } = await listarPagina(ruta, { ...params, limit: LIMITE_MAXIMO, offset }, opc);
+      todos.push(...pagina);
+      if (!paginacion.has_more || !pagina.length) break;
+      offset += pagina.length;
+    }
+    return todos;
+  }
+
+  // Solo el total que cumple los filtros (para contadores del panel).
+  async function contar(ruta, params = {}, opc) {
+    const { paginacion } = await listarPagina(ruta, { ...params, limit: 1, offset: 0 }, opc);
+    return paginacion.total;
+  }
+
+  // Ejecuta fn después de "ms" milisegundos sin nuevas llamadas (búsquedas al escribir).
+  function conRetraso(fn, ms = 400) {
+    let t;
+    return (...args) => {
+      clearTimeout(t);
+      t = setTimeout(() => fn(...args), ms);
+    };
+  }
 
   // ----- Formato ------------------------------------------------------
 
@@ -342,8 +422,16 @@ const API = (() => {
     delete: (ruta) => request('DELETE', ruta),
     datos,
     ApiError,
+    listarPagina,
+    listarTodo,
+    contar,
+    queryString,
+    conRetraso,
+    LIMITE_POR_DEFECTO,
+    LIMITE_MAXIMO,
 
     guardarSesion,
+    actualizarSesion,
     limpiarSesion,
     sesion,
     sesionVigente,

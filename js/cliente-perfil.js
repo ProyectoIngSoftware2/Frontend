@@ -59,7 +59,7 @@ if (API.requerirRol('cliente')) {
       llenar(API.datos(await API.patch(`/api/v1/clientes/${id_cliente}`, cambios)));
       if (cambios.correo) {
         // El correo también es el de inicio de sesión.
-        localStorage.setItem('correo', perfil.correo);
+        API.actualizarSesion('correo', perfil.correo);
         document.querySelectorAll('.topbar__correo').forEach((s) => { s.textContent = perfil.correo; });
       }
       API.mostrarAlerta(alertaExito, cambios.correo

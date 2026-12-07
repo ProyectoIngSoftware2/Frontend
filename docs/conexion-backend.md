@@ -23,6 +23,61 @@
 | `login.js`, `js/registro.js` | Inicio de sesión y creación de cuenta |
 | `js/admin-*.js`, `js/cliente-*.js` | Un script por pantalla |
 
+## Sesión
+
+La sesión (token, rol, correo e identificadores) se guarda **solo** desde
+`js/api.js`, en la constante `ALMACEN`. Hoy es `localStorage`; para que la sesión
+se borre al cerrar la pestaña basta cambiarla por `window.sessionStorage`
+(decisión pendiente del equipo). Ninguna pantalla debe leer o escribir la sesión
+directamente: se usan `API.sesion()`, `API.guardarSesion()`,
+`API.actualizarSesion()` y `API.cerrarSesion()`.
+
+## Paginación (contrato del Sprint 6)
+
+Los listados aceptan `?limit=` (1 a 200, por defecto **50**) y `?offset=` (desde 0),
+y responden:
+
+```json
+{
+  "data": [ ... ],
+  "pagination": { "limit": 50, "offset": 0, "total": 123, "has_more": true }
+}
+```
+
+Un `limit` u `offset` inválido devuelve **400**. Si una pantalla solo lee `data`
+sin paginar, **se queda con los primeros 50 registros**.
+
+`js/api.js` ofrece tres funciones para no repetir esta lógica:
+
+| Función | Uso | Devuelve |
+|---|---|---|
+| `API.listarPagina(ruta, params, opc)` | Tablas con botones Anterior/Siguiente | `{ datos, paginacion }` |
+| `API.listarTodo(ruta, params, opc)` | Selectores y catálogos que necesitan la lista completa | Arreglo con todos los registros |
+| `API.contar(ruta, params, opc)` | Contadores (panel) sin descargar la lista | Número total |
+
+`params` lleva los filtros del backend además de `limit` y `offset`; los valores
+vacíos se omiten. `opc` acepta `{ publica: true }` para rutas sin token.
+
+```js
+// Una página de usuarios activos con rol cliente
+const { datos, paginacion } = await API.listarPagina('/api/v1/usuarios', {
+  rol: 'cliente',
+  activo: true,
+  limit: 50,
+  offset: 0,
+});
+// paginacion -> { limit: 50, offset: 0, total: 123, has_more: true }
+
+// Todas las mesas activas para un <select> (recorre páginas de 200)
+const mesas = await API.listarTodo('/api/v1/catalogo/mesas', { activa: true }, { publica: true });
+
+// Reservas pendientes para un contador
+const pendientes = await API.contar('/api/v1/reservas', { estado: 'pendiente' });
+```
+
+`API.listarTodo` recorre las páginas mientras `has_more` sea `true`, con un tope
+de seguridad de 50 páginas (10 000 registros).
+
 ## Endpoints que usa cada pantalla
 
 | Pantalla | Endpoints |
