@@ -129,6 +129,64 @@ Reglas:
 
 (Todas las rutas van con el prefijo `/api/v1` hacia `http://localhost:8000`.)
 
+## Estados de reservas y mesas (revisión S7)
+
+Revisado el 2026-12-07 contra el código del backend en `development`
+(commit `9e802f7`, cierre del Sprint 6).
+
+### Estados de reserva
+
+Confirmado en el código (`_ESTADOS_RESERVA` en `services/reservas/app/main.py`,
+restricción `CHECK` de la tabla `reservas`). Son **seis**:
+
+| Estado | Texto en pantalla | Variante visual |
+|---|---|---|
+| `pendiente` | Pendiente | `warn` |
+| `aprobada` | Aprobada | `info` |
+| `confirmada` | Confirmada | `ok` |
+| `rechazada` | Rechazada | `danger` |
+| `cancelada` | Cancelada | `muted` |
+| `completada` | Completada | `ok` |
+
+- `en_curso` y `no_asistio` **no existen**: aparecían en el diseño inicial y en un
+  documento del Sprint 4, pero el backend los rechaza con **400** en
+  `GET /reservas` y en `GET /reportes/reservas`. El frontend solo ofrece los seis
+  estados de la tabla (`API.ESTADOS_RESERVA` en `js/api.js`).
+- Estados finales (sin más cambios): `rechazada`, `cancelada` y `completada`
+  (`API.ESTADOS_FINALES`). En esos casos se ocultan Modificar y Cancelar.
+
+### Transiciones de estado
+
+Las valida la base de datos con la función `validar_transicion_estado_reserva`
+(trigger `trg_reservas_validar_estado`). Esa función vive en NeonDB y **no está
+en el repositorio**, así que la tabla completa de transiciones permitidas no se
+puede confirmar desde el código. Lo documentado por el backend:
+
+- El **cliente** solo puede cambiar el estado a `cancelada`; cualquier otro valor
+  responde `403 "Only cancellation is allowed for clients"`.
+- El **administrador** puede pedir cualquier transición; si no está permitida, la
+  base responde `400 "Transición de estado no permitida: <de> → <a>."`.
+  Ejemplos documentados: `confirmada → pendiente` y `completada → cancelada`
+  están prohibidas.
+
+El frontend no duplica estas reglas: muestra el mensaje del backend tal cual
+(ya viene en español). **Pendiente:** pedir a Noé o David la lista completa de
+transiciones de `validar_transicion_estado_reserva` para ofrecer en el selector
+de estado solo las opciones válidas.
+
+### Estados de mesa
+
+| Origen | Valores |
+|---|---|
+| Crear y editar (`POST`/`PATCH /catalogo/mesas`, `EstadoMesa` en `services/catalogo/app/schemas.py`) | `disponible`, `mantenimiento` |
+| Filtro `estado` del listado (Sprint 6) | Acepta cualquier texto; la documentación menciona `disponible`, `ocupada` y `mantenimiento` |
+
+- El formulario de mesas solo ofrece `disponible` y `mantenimiento`.
+- El listado y el filtro aceptan además `ocupada` y lo muestran como
+  "Ocupada" (variante `info`), por si el backend llega a devolverlo.
+- Una mesa se puede asignar a una reserva solo si `activa` es `true` y su estado
+  es `disponible` (`Reservas.mesaUsable` en `js/reservas-comun.js`).
+
 ## Limitación conocida del backend
 
 No existe un endpoint para que un **cliente** liste sus propias reservas
