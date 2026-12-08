@@ -114,13 +114,14 @@ Reglas:
 | Login | `POST /api/v1/auth/login` |
 | Crear cuenta | `POST /api/v1/clientes` + login automático |
 | Admin · Panel | Contadores con `limit=1` y `pagination.total`: `GET /reservas?estado=…`, `GET /clientes?activo=true`, `GET /catalogo/mesas?activa=true&estado=disponible`, `GET /catalogo/platillos?disponible=true`. Próximas: `GET /reservas?fecha_inicio=<hoy>` y `GET /clientes/{id}` |
-| Admin · Reservas | `GET /reservas` paginado con `estado`, `fecha_inicio`, `fecha_fin`, `id_cliente`, `id_mesa`; `GET /clientes` completo para nombres y selector; `POST /reservas` (con `id_cliente`) |
+| Admin · Reservas | Agenda del día: `GET /reservas?fecha_inicio=<día>&fecha_fin=<día>` (todas las páginas, ordenadas por hora). Nueva reserva: `GET /disponibilidad` (js/disponibilidad.js). Listado: `GET /reservas` paginado con `estado`, `fecha_inicio`, `fecha_fin`, `id_cliente`, `id_mesa`; `GET /clientes` completo para nombres y selector; `POST /reservas` (con `id_cliente`) |
 | Admin · Detalle | `GET /reservas/{codigo}`, `GET /clientes/{id}`, `PATCH /reservas/{codigo}` (estado y datos), `DELETE /reservas/{codigo}` |
 | Admin · Clientes | `GET /clientes` paginado con `nombre`, `telefono`, `activo`; `PATCH /clientes/{id}`, `DELETE /clientes/{id}` |
 | Admin · Mesas | `GET /catalogo/mesas` paginado con `estado`, `capacidad_min`, `activa`; `POST`, `PATCH/DELETE /catalogo/mesas/{id}` |
 | Admin · Platillos | `GET /catalogo/platillos` paginado con `nombre`, `disponible`, `precio_min`, `precio_max`; `POST`, `PATCH/DELETE /catalogo/platillos/{id}` |
 | Admin · Usuarios | `GET /usuarios` paginado con `rol`, `activo`, `correo`; `POST`, `PATCH/DELETE /usuarios/{id}`; `GET /roles` |
 | Admin · Reportes | `GET /reportes/reservas` con `fecha_inicio`, `fecha_fin`, `estado`, `id_cliente`, `id_mesa`, `limit`, `offset`; `GET /clientes` y `GET /catalogo/mesas` completos para nombres. El CSV recorre todas las páginas del mismo reporte |
+| Admin · Notificaciones | `GET /notificaciones` con `leida` y `fecha_desde` (todas las páginas); destinatario y tipo se filtran en el navegador; `PATCH /notificaciones/{id}` `{leida:true}`. La campana del menú cuenta las dirigidas a administración |
 | Admin · Horarios y bloqueos | `GET /catalogo/horarios` paginado con `dia_semana`, `activo`; `GET /catalogo/bloqueos` paginado con `id_mesa`, `fecha_inicio`, `fecha_fin`; `POST`, `PATCH/DELETE` de cada uno; `GET /catalogo/mesas` completo |
 | Cliente · Inicio / Perfil | `GET/PATCH /clientes/{id_cliente}` |
 | Cliente · Nueva reserva | `GET /catalogo/mesas`, `GET /catalogo/platillos`, `POST /reservas` (sin `id_cliente`) |
@@ -196,6 +197,12 @@ reservas creadas o consultadas desde ese navegador. Si el backend agrega algo
 como `GET /api/v1/reservas?mias=true`, basta con cambiar `js/cliente-consultar.js`.
 
 ## Componentes compartidos del área cliente (J1–J4)
+
+Desde S4, S5 y S6 los tres componentes también se usan en el área admin:
+`js/disponibilidad.js` en "Nueva reserva", `js/notificaciones.js` en la campana
+del menú lateral y en `Admin/admin-notificaciones.html` (con el destinatario
+`'todas'` o `'staff'`), y `js/platillos-reserva.js` en el detalle de reserva.
+Sus estilos están en `estilos.css` (antes en `Cliente/cliente.css`).
 
 | Archivo | Qué hace | Endpoints |
 |---|---|---|

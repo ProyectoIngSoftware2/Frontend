@@ -93,7 +93,8 @@ Frontend/
 │   ├── admin-platillos.html            Gestión de platillos
 │   ├── admin-usuarios.html             Usuarios y roles
 │   ├── admin-horarios.html             Horarios de atención y bloqueos
-│   └── admin-reportes.html             Reporte de reservas con exportación a CSV
+│   ├── admin-reportes.html             Reporte de reservas con exportación a CSV
+│   └── admin-notificaciones.html       Notificaciones de todas las reservas
 ├── Cliente/                            Pantallas del cliente
 │   ├── cliente-inicio.html             Inicio del cliente
 │   ├── cliente-nueva-reserva.html      Crear una reserva

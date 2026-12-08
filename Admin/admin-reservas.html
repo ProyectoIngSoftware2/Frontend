@@ -20,6 +20,7 @@
           <a class="nav__link" href="admin-usuarios.html">Usuarios</a>
           <a class="nav__link" href="admin-horarios.html">Horarios y bloqueos</a>
           <a class="nav__link" href="admin-reportes.html">Reportes</a>
+          <a class="nav__link" href="admin-notificaciones.html">Notificaciones</a>
       </nav>
       <div class="sidebar__pie">
         <span>admin@ejemplo.com</span>
@@ -40,7 +41,31 @@
         </div>
         <a class="boton boton--primario" href="#modal-nueva">Nueva reserva</a>
       </div>
+
+      <section class="tarjeta" id="agenda" aria-labelledby="agenda-titulo">
+        <div class="agenda__cab">
+          <div>
+            <h2 id="agenda-titulo">Agenda del día</h2>
+            <p class="agenda__resumen" id="agenda-resumen" aria-live="polite"></p>
+          </div>
+          <div class="agenda__nav">
+            <button type="button" class="boton boton--pequeno" id="agenda-ant" aria-label="Día anterior">←</button>
+            <label class="sr-only" for="agenda-fecha">Fecha de la agenda</label>
+            <input id="agenda-fecha" type="date" class="field__input agenda__fecha" />
+            <button type="button" class="boton boton--pequeno" id="agenda-sig" aria-label="Día siguiente">→</button>
+            <button type="button" class="boton boton--pequeno" id="agenda-hoy">Hoy</button>
+          </div>
+        </div>
+        <div class="tabla-wrap">
+          <table class="tabla">
+            <thead><tr><th scope="col">Hora</th><th scope="col">Código</th><th scope="col">Cliente</th><th scope="col">Mesa</th><th scope="col">Personas</th><th scope="col">Duración</th><th scope="col">Estado</th></tr></thead>
+            <tbody id="tb-agenda"></tbody>
+          </table>
+        </div>
+      </section>
+
       <section class="tarjeta">
+        <h2>Todas las reservas</h2>
         <form class="filtros" action="#" method="get" id="form-filtros">
           <div class="field">
             <label class="field__label" for="f-estado">Estado</label>
@@ -121,6 +146,21 @@
           <small class="field__help">El Backend valida la disponibilidad al registrar la reserva.</small>
         </div>
         </div>
+        <div class="field disp-admin">
+          <span class="field__label">Horarios libres (opcional)</span>
+          <div class="campos-fila">
+            <div class="field">
+              <label class="field__label" for="res-disp-fecha">Fecha a consultar</label>
+              <input id="res-disp-fecha" type="date" class="field__input" />
+            </div>
+            <div class="field disp__accion">
+              <button type="button" id="res-disp-buscar" class="boton">Ver horarios libres</button>
+            </div>
+          </div>
+          <div class="alerta alerta--error is-hidden" id="res-disp-error" role="alert"><span></span></div>
+          <div id="res-disp-resultado" aria-live="polite"></div>
+          <small class="field__help">Usa la cantidad de personas y la duración de arriba. Al elegir un horario se llena "Fecha y hora".</small>
+        </div>
         <div class="field">
           <label class="field__label" for="res-obs">Observaciones (opcional)</label>
           <textarea id="res-obs" name="res-obs" class="field__input" maxlength="1000"></textarea>
@@ -148,8 +188,10 @@
     </div>
   </div>
   <script src="../js/api.js"></script>
+  <script src="../js/notificaciones.js"></script>
   <script src="../js/paginacion.js"></script>
   <script src="../js/reservas-comun.js"></script>
+  <script src="../js/disponibilidad.js"></script>
   <script src="../js/admin-reservas.js"></script>
 </body>
 </html>
