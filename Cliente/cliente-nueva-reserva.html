@@ -32,7 +32,35 @@
         </div>
         
       </div>
-      <section class="tarjeta" style="max-width: 720px;">
+      <section class="tarjeta disp" style="max-width: 720px;" aria-labelledby="disp-titulo">
+        <h2 id="disp-titulo">1. Consulta la disponibilidad</h2>
+        <div class="alerta alerta--error is-hidden" id="disp-error" role="alert"><span></span></div>
+        <div class="formulario">
+          <div class="campos-fila">
+            <div class="field">
+              <label class="field__label" for="disp-fecha">Fecha</label>
+              <input id="disp-fecha" type="date" class="field__input" />
+            </div>
+            <div class="field">
+              <label class="field__label" for="disp-personas">Cantidad de personas</label>
+              <input id="disp-personas" type="number" class="field__input" min="1" value="2" />
+            </div>
+          </div>
+          <div class="campos-fila">
+            <div class="field">
+              <label class="field__label" for="disp-duracion">Duración (minutos)</label>
+              <input id="disp-duracion" type="number" class="field__input" min="15" max="720" value="120" />
+              <small class="field__help">Entre 15 y 720.</small>
+            </div>
+            <div class="field disp__accion">
+              <button type="button" id="disp-buscar" class="boton boton--primario">Ver horarios</button>
+            </div>
+          </div>
+        </div>
+        <div id="disp-resultado" aria-live="polite"></div>
+      </section>
+      <section class="tarjeta" style="max-width: 720px; margin-top: 16px;" id="sec-reserva">
+        <h2>2. Completa tu reserva</h2>
         <form class="formulario" action="cliente-detalle-reserva.html" method="post">
         <!-- Mensaje de error general (mostrar cuando el Backend rechace la solicitud) -->
         <div class="alerta alerta--error is-hidden" role="alert"><span>Mensaje de error</span></div>
@@ -86,8 +114,10 @@
       </section>
   </main>
   <script src="../js/api.js"></script>
+  <script src="../js/notificaciones.js"></script>
   <script src="../js/mis-reservas.js"></script>
   <script src="../js/reservas-comun.js"></script>
+  <script src="../js/disponibilidad.js"></script>
   <script src="../js/cliente-nueva-reserva.js"></script>
 </body>
 </html>

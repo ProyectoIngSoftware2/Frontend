@@ -51,7 +51,7 @@
           </dl>
         </section>
 
-        <section class="tarjeta">
+        <section class="tarjeta" id="sec-platillos">
           <h2>Platillos anticipados</h2>
           <div class="tabla-wrap">
         <table class="tabla">
@@ -61,7 +61,14 @@
         </table>
       </div>
           <p id="total" style="margin-top: 12px; text-align: right; font-weight: 700;">Total: L 0.00</p>
-          <!-- Sin platillos: <div class="estado">Esta reserva no incluye platillos.</div> -->
+          <p class="field__help" style="margin-top: 8px;">Los platillos solo se pueden cambiar mientras la reserva está pendiente o aprobada.</p>
+        </section>
+
+        <!-- Editor de platillos: se muestra solo si el estado de la reserva lo permite -->
+        <section class="tarjeta is-hidden" id="sec-platillos-ed">
+          <h2>Platillos anticipados</h2>
+          <div class="alerta alerta--error is-hidden" id="platillos-error" role="alert"><span></span></div>
+          <div id="platillos-ed" class="platillos-ed" aria-live="polite"></div>
         </section>
 
         <section class="tarjeta">
@@ -131,8 +138,10 @@
     </div>
   </div>
   <script src="../js/api.js"></script>
+  <script src="../js/notificaciones.js"></script>
   <script src="../js/mis-reservas.js"></script>
   <script src="../js/reservas-comun.js"></script>
+  <script src="../js/platillos-reserva.js"></script>
   <script src="../js/cliente-detalle-reserva.js"></script>
 </body>
 </html>

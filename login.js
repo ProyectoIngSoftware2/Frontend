@@ -18,6 +18,7 @@ const boton = document.querySelector('.btn--primary');
 // Avisos al volver al login (sesión vencida, cuenta recién creada…)
 const motivo = API.parametro('motivo');
 if (motivo === 'expirada') mostrarError('Tu sesión expiró. Inicia sesión de nuevo.');
+if (motivo === 'renovar') mostrarError('Cerraste tu sesión para renovarla. Inicia sesión de nuevo.');
 
 toggle.addEventListener('click', () => {
   const visible = inputPassword.type === 'text';

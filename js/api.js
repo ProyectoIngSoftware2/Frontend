@@ -90,7 +90,50 @@ const API = (() => {
       return false;
     }
     prepararCabecera();
+    vigilarSesion();
     return true;
+  }
+
+  // ----- Aviso de sesión por vencer (J4) ---------------------------------
+  // Tokens de 60 min y sin refresh: unos minutos antes de vencer se muestra
+  // un aviso con el tiempo restante; al vencer se vuelve al login.
+  const AVISO_ANTES_MS = 5 * 60 * 1000;
+  let vigilando = false;
+
+  function vigilarSesion() {
+    if (vigilando) return;
+    vigilando = true;
+    let aviso = null;
+
+    function revisar() {
+      const { expira } = sesion();
+      if (!expira) return;
+      const restante = expira - Date.now();
+      if (restante <= 0) {
+        cerrarSesion('expirada');
+        return;
+      }
+      if (restante > AVISO_ANTES_MS) return;
+      const minutos = Math.max(1, Math.ceil(restante / 60000));
+      const texto = `Tu sesión vence en ${minutos} ${minutos === 1 ? 'minuto' : 'minutos'}. Guarda tu trabajo y vuelve a iniciar sesión.`;
+      if (!aviso) {
+        const mensaje = el('span', { class: 'aviso-sesion__texto', role: 'status' });
+        aviso = el('div', { class: 'aviso-sesion' }, [
+          mensaje,
+          el('button', {
+            type: 'button',
+            class: 'boton boton--pequeno boton--primario',
+            text: 'Iniciar sesión de nuevo',
+            onclick: () => cerrarSesion('renovar'),
+          }),
+        ]);
+        document.body.prepend(aviso);
+      }
+      aviso.querySelector('.aviso-sesion__texto').textContent = texto;
+    }
+
+    revisar();
+    setInterval(revisar, 30000);
   }
 
   // Muestra el correo de la sesión y conecta "Cerrar sesión".
@@ -135,6 +178,13 @@ const API = (() => {
     "Query parameter 'limit' must be an integer": 'El tamaño de página no es válido.',
     "Query parameter 'offset' must be an integer": 'La página solicitada no es válida.',
     "Query parameter 'offset' must be >= 0": 'La página solicitada no es válida.',
+    'Dish already in this reservation': 'Ese platillo ya está en la reserva. Cambia su cantidad en lugar de agregarlo otra vez.',
+    'Dish line not found': 'No se encontró ese platillo en la reserva.',
+    'Notification not found': 'No se encontró la notificación.',
+    "Query parameter 'fecha' is required (format YYYY-MM-DD)": 'Elige una fecha para consultar la disponibilidad.',
+    "Query parameter 'fecha' must be a valid date in YYYY-MM-DD format": 'La fecha no es válida.',
+    "Query parameter 'cantidad_personas' must be an integer": 'La cantidad de personas no es válida.',
+    "Query parameter 'duracion_minutos' must be an integer": 'La duración no es válida.',
   };
 
   const CAMPOS = {
@@ -163,6 +213,9 @@ const API = (() => {
         return 'El servicio no está disponible. Intenta más tarde.';
       }
       if (/^Dish \d+ does not exist$/.test(detail)) return 'Uno de los platillos ya no existe.';
+      if (/^Cannot modify dishes for reservation/.test(detail)) return 'Esta reserva ya no permite cambiar sus platillos.';
+      if (/^Query parameter 'cantidad_personas' must be/.test(detail)) return 'La cantidad de personas debe ser al menos 1.';
+      if (/^Query parameter 'duracion_minutos' must be/.test(detail)) return 'La duración debe estar entre 15 y 720 minutos.';
       if (/^Query parameter 'limit' must be between/.test(detail)) return 'El tamaño de página debe estar entre 1 y 200.';
       return detail; // mensajes de reglas de la BD (ya vienen en español)
     }
@@ -172,6 +225,7 @@ const API = (() => {
       case 404: return 'El recurso no existe.';
       case 409: return 'El registro ya existe o está en conflicto.';
       case 422: return 'Revisa los datos del formulario.';
+      case 502:
       case 503:
       case 504: return 'El servicio no está disponible. Intenta más tarde.';
       default: return 'Ocurrió un error. Intenta de nuevo.';
@@ -384,6 +438,24 @@ const API = (() => {
     if (alerta) alerta.classList.add('is-hidden');
   }
 
+  // Muestra el mensaje de un ApiError. Si el fallo es de conexión o del
+  // servicio (sin respuesta, 502, 503, 504) y se pasa "reintentar", agrega un
+  // botón "Reintentar". 403 y 404 ya traen su mensaje propio (mensajeDeError).
+  const ERRORES_TRANSITORIOS = [0, 502, 503, 504];
+  function mostrarError(alerta, err, reintentar) {
+    if (!alerta) return;
+    mostrarAlerta(alerta, err && err.message ? err.message : 'Ocurrió un error. Intenta de nuevo.');
+    alerta.querySelectorAll('.alerta__reintento').forEach((b) => b.remove());
+    if (typeof reintentar === 'function' && err && ERRORES_TRANSITORIOS.includes(err.status)) {
+      alerta.append(el('button', {
+        type: 'button',
+        class: 'boton boton--pequeno alerta__reintento',
+        text: 'Reintentar',
+        onclick: () => { ocultarAlerta(alerta); reintentar(); },
+      }));
+    }
+  }
+
   function setCargando(boton, cargando, textoCargando = 'Guardando…') {
     if (!boton) return;
     if (cargando) {
@@ -454,8 +526,10 @@ const API = (() => {
     fila,
     filaMensaje,
     mostrarAlerta,
+    mostrarError,
     ocultarAlerta,
     setCargando,
+    vigilarSesion,
     abrirModal,
     cerrarModal,
     avisoPendiente,
