@@ -31,10 +31,12 @@ const Notificaciones = (() => {
   const nombreTipo = (t) => TIPOS[t] || String(t || 'Aviso').replace(/_/g, ' ');
 
   // destinatario: 'cliente' -> solo las dirigidas al cliente;
-  //               'staff'   -> las que NO son para el cliente (administración).
-  const paraDestinatario = (n, destinatario) => (destinatario === 'cliente'
-    ? n.destinatario === 'cliente'
-    : n.destinatario !== 'cliente');
+  //               'staff'   -> las que NO son para el cliente (administración);
+  //               'todas'   -> sin filtrar (vista completa del administrador).
+  const paraDestinatario = (n, destinatario) => {
+    if (destinatario === 'todas') return true;
+    return destinatario === 'cliente' ? n.destinatario === 'cliente' : n.destinatario !== 'cliente';
+  };
 
   // Todas las notificaciones del usuario (recorre las páginas del backend).
   // leida: true | false | undefined (todas)
@@ -101,11 +103,16 @@ const Notificaciones = (() => {
   // Avisa a la campana que el conteo cambió (tras marcar como leídas).
   const avisarCambio = () => document.dispatchEvent(new Event('notificaciones:cambio'));
 
-  // Cliente: la campana se enciende sola en las pantallas del área cliente.
+  // La campana se enciende sola: en el área cliente (avisos para el cliente)
+  // y en el área admin (avisos para administración, en el pie del menú lateral).
   document.addEventListener('DOMContentLoaded', () => {
     if (document.body.dataset.sinCampana !== undefined) return;
-    if (/\/Cliente\//i.test(window.location.pathname) && API.sesionVigente() && API.sesion().rol === 'cliente') {
+    if (!API.sesionVigente()) return;
+    const { rol } = API.sesion();
+    if (/\/Cliente\//i.test(window.location.pathname) && rol === 'cliente') {
       iniciarCampana({ destinatario: 'cliente', href: 'cliente-notificaciones.html' });
+    } else if (/\/Admin\//i.test(window.location.pathname) && rol === 'administrador') {
+      iniciarCampana({ destinatario: 'staff', href: 'admin-notificaciones.html', contenedor: document.querySelector('.sidebar__pie') });
     }
   });
 
