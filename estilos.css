@@ -354,3 +354,10 @@ label.burger { cursor: pointer; }
   .paginacion { flex-direction: column; align-items: stretch; text-align: center; }
   .paginacion__botones .boton { flex: 1; }
 }
+
+/* ----- Aviso de sesión por vencer y reintento (js/api.js) ----- */
+.aviso-sesion { position: sticky; top: 0; z-index: 60; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 12px; padding: 10px 16px; background: #5a3b00; border-bottom: 2px solid #ffd166; color: #ffe8b0; font-size: 0.9rem; text-align: center; }
+.alerta__reintento { flex: none; }
+@media (max-width: 480px) {
+  .aviso-sesion { flex-direction: column; gap: 8px; }
+}

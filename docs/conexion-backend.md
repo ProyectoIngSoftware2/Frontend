@@ -194,3 +194,20 @@ No existe un endpoint para que un **cliente** liste sus propias reservas
 consulta por código, y la pantalla "Consultar reserva" muestra además las
 reservas creadas o consultadas desde ese navegador. Si el backend agrega algo
 como `GET /api/v1/reservas?mias=true`, basta con cambiar `js/cliente-consultar.js`.
+
+## Componentes compartidos del área cliente (J1–J4)
+
+| Archivo | Qué hace | Endpoints |
+|---|---|---|
+| `js/disponibilidad.js` | Consulta de horarios libres; al elegir uno rellena la reserva | `GET /api/v1/disponibilidad?fecha&cantidad_personas&duracion_minutos` (público) |
+| `js/notificaciones.js` | Campana con contador, lista y marcar como leída | `GET /api/v1/notificaciones`, `PATCH /api/v1/notificaciones/{id}` `{leida:true}` |
+| `js/platillos-reserva.js` | Agregar, cambiar cantidad y quitar platillos de una reserva | `GET/POST /reservas/{codigo}/platillos`, `PATCH/DELETE /reservas/{codigo}/platillos/{detalle}` |
+
+Detalles del Backend que el Frontend compensa (conviene confirmarlos con Noé y David):
+
+- **Notificaciones:** un cliente recibe también las dirigidas al administrador de sus reservas (el filtro es por reserva, no por `destinatario`). El Frontend filtra por `destinatario` en el navegador.
+- **Notificaciones:** el filtro `?tipo=` solo acepta 4 valores, pero la base guarda otros (`reserva_aprobada`, `reserva_rechazada`, `mesa_asignada`, `disponibilidad_cambiada`). No se usa `?tipo=`.
+- **Platillos de la reserva:** `GET /reservas/{codigo}` devuelve las líneas sin `id_reserva_platillo`; para editar se usa `GET /reservas/{codigo}/platillos`, que sí lo trae, y los nombres salen del catálogo.
+- **Platillos de la reserva:** solo se pueden cambiar con la reserva en `pendiente` o `aprobada` (si no, 400).
+- **Disponibilidad:** `slots` indica cuántas mesas hay libres por hora, no cuáles; la mesa se deja "sin asignar" y el restaurante la asigna. La respuesta no cuenta reservas sin mesa.
+- **Sesión:** `js/api.js` avisa 5 minutos antes de que venza el token (`API.vigilarSesion`) y `API.mostrarError(alerta, err, reintentar)` agrega el botón "Reintentar" en errores de conexión, 502, 503 y 504.
