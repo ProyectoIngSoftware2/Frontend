@@ -20,6 +20,7 @@
           <a class="nav__link" href="admin-usuarios.html">Usuarios</a>
           <a class="nav__link" href="admin-horarios.html">Horarios y bloqueos</a>
           <a class="nav__link" href="admin-reportes.html">Reportes</a>
+          <a class="nav__link" href="admin-notificaciones.html">Notificaciones</a>
       </nav>
       <div class="sidebar__pie">
         <span>admin@ejemplo.com</span>
@@ -72,7 +73,7 @@
         </form>
       </section>
 
-        <section class="tarjeta">
+        <section class="tarjeta" id="sec-platillos">
           <h2>Platillos anticipados</h2>
           <div class="tabla-wrap">
         <table class="tabla">
@@ -82,7 +83,14 @@
         </table>
       </div>
           <p id="total" style="margin-top: 12px; text-align: right; font-weight: 700;">Total: L 0.00</p>
-          <!-- Sin platillos: <div class="estado">Esta reserva no incluye platillos.</div> -->
+          <p class="field__help" id="platillos-nota" style="text-align: right;"></p>
+        </section>
+
+        <!-- Editor de platillos (js/platillos-reserva.js): solo con la reserva pendiente o aprobada -->
+        <section class="tarjeta is-hidden" id="sec-platillos-ed">
+          <h2>Platillos anticipados</h2>
+          <div class="alerta alerta--error is-hidden" id="platillos-error" role="alert"><span></span></div>
+          <div id="platillos-ed" class="platillos-ed" aria-live="polite"></div>
         </section>
 
         <section class="tarjeta">
@@ -158,7 +166,9 @@
     </div>
   </div>
   <script src="../js/api.js"></script>
+  <script src="../js/notificaciones.js"></script>
   <script src="../js/reservas-comun.js"></script>
+  <script src="../js/platillos-reserva.js"></script>
   <script src="../js/admin-detalle-reserva.js"></script>
 </body>
 </html>

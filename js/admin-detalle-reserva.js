@@ -1,4 +1,4 @@
-// Detalle de reserva (administrador): estado, modificación y cancelación.
+// Detalle de reserva (administrador): estado, modificación, cancelación y platillos.
 if (API.requerirRol('administrador')) {
   const codigo = (API.parametro('codigo') || '').trim().toUpperCase();
   const alertaExito = document.querySelector('.pila > .alerta--exito');
@@ -15,6 +15,36 @@ if (API.requerirRol('administrador')) {
 
   let reserva = null;
   let mesas = [];
+
+  // ----- Platillos (S6): editor de Julissa (js/platillos-reserva.js) -----
+  const secLectura = document.getElementById('sec-platillos');
+  const secEdicion = document.getElementById('sec-platillos-ed');
+  const cuerpoEdicion = document.getElementById('platillos-ed');
+  const alertaPlatillos = document.getElementById('platillos-error');
+  const notaPlatillos = document.getElementById('platillos-nota');
+
+  // Solo con la reserva "pendiente" o "aprobada" se pueden cambiar los platillos;
+  // en los demás estados queda la tabla de solo lectura.
+  async function pintarEditorPlatillos() {
+    API.ocultarAlerta(alertaPlatillos);
+    const editable = PlatillosReserva.puedeModificar(reserva.estado);
+    notaPlatillos.textContent = editable ? '' : 'Los platillos solo se pueden cambiar con la reserva pendiente o aprobada.';
+    if (!editable) {
+      secEdicion.classList.add('is-hidden');
+      secLectura.classList.remove('is-hidden');
+      return;
+    }
+    try {
+      await PlatillosReserva.montar(cuerpoEdicion, { codigo, alerta: alertaPlatillos, exito: alertaExito, onCambio: cargar });
+      secLectura.classList.add('is-hidden');
+      secEdicion.classList.remove('is-hidden');
+    } catch (err) {
+      // Si el editor no carga, se deja la vista de solo lectura.
+      secEdicion.classList.add('is-hidden');
+      secLectura.classList.remove('is-hidden');
+      API.mostrarError(alertaError, err, cargar);
+    }
+  }
 
   async function cargar() {
     if (!codigo) {
@@ -43,6 +73,7 @@ if (API.requerirRol('administrador')) {
         ['Última actualización', API.formatearFecha(reserva.fecha_actualizacion)],
       ]);
       Reservas.pintarPlatillos(detalle.platillos || []);
+      await pintarEditorPlatillos();
       Reservas.pintarHistorial(detalle.historial || []);
       Reservas.ajustarAcciones(reserva);
       Reservas.llenarSelectMesas(document.getElementById('ed-mesa'), mesas);
