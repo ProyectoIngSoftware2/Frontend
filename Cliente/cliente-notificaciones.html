@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Notificaciones · Punto y Sal</title>
+  <link rel="stylesheet" href="../estilos.css" />
+  <link rel="stylesheet" href="cliente.css" />
+</head>
+<body>
+  <input type="checkbox" id="menu" class="menu-check" aria-hidden="true" tabindex="-1" />
+  <header class="topbar">
+    <div class="marca">Punto y <span>Sal</span></div>
+    <label for="menu" class="burger" aria-label="Abrir o cerrar menú">☰</label>
+    <nav aria-label="Navegación principal">
+          <a class="nav__link" href="cliente-inicio.html">Inicio</a>
+          <a class="nav__link" href="cliente-nueva-reserva.html">Nueva reserva</a>
+          <a class="nav__link" href="cliente-consultar.html">Consultar reserva</a>
+          <a class="nav__link" href="menu.html">Menú</a>
+          <a class="nav__link" href="cliente-perfil.html">Mi perfil</a>
+    </nav>
+    <div class="topbar__der">
+      <span class="topbar__correo">cliente@ejemplo.com</span>
+      <a class="boton boton--pequeno" href="../login.html" data-cerrar-sesion>Cerrar sesión</a>
+    </div>
+  </header>
+  <main class="contenido">
+      <div class="pagina-cab">
+        <div>
+          <h1>Notificaciones</h1>
+          <p>Avisos sobre el estado de tus reservas.</p>
+        </div>
+        <div class="tabla__acciones">
+          <button type="button" class="boton" id="marcar-todas">Marcar todas como leídas</button>
+        </div>
+      </div>
+      <section class="tarjeta">
+        <div class="alerta alerta--error is-hidden" id="noti-error" role="alert"><span></span></div>
+        <div class="alerta alerta--exito is-hidden" id="noti-exito" role="status"><span></span></div>
+        <div class="filtros">
+          <div class="field">
+            <label class="field__label" for="noti-filtro">Mostrar</label>
+            <select id="noti-filtro" class="field__input">
+              <option value="todas">Todas</option>
+              <option value="no-leidas" selected>No leídas</option>
+              <option value="leidas">Leídas</option>
+            </select>
+          </div>
+        </div>
+        <div class="tabla-wrap">
+          <table class="tabla">
+            <thead><tr><th scope="col">Fecha</th><th scope="col">Tipo</th><th scope="col">Mensaje</th><th scope="col">Estado</th><th scope="col"></th></tr></thead>
+            <tbody id="tb-noti"></tbody>
+          </table>
+        </div>
+        <nav class="paginacion" id="noti-paginacion" aria-label="Páginas de notificaciones"></nav>
+      </section>
+  </main>
+  <script src="../js/api.js"></script>
+  <script src="../js/notificaciones.js"></script>
+  <script src="../js/cliente-notificaciones.js"></script>
+</body>
+</html>

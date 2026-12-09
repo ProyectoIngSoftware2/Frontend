@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Horarios y bloqueos · Punto y Sal</title>
+  <link rel="stylesheet" href="../estilos.css" />
+</head>
+<body>
+  <input type="checkbox" id="menu" class="menu-check" aria-hidden="true" tabindex="-1" />
+  <div class="admin">
+    <aside class="sidebar">
+      <div class="marca">Punto y <span>Sal</span><small>Administración</small></div>
+      <nav aria-label="Navegación principal">
+          <a class="nav__link" href="admin-panel.html">Panel</a>
+          <a class="nav__link" href="admin-reservas.html">Reservas</a>
+          <a class="nav__link" href="admin-clientes.html">Clientes</a>
+          <a class="nav__link" href="admin-mesas.html">Mesas</a>
+          <a class="nav__link" href="admin-platillos.html">Platillos</a>
+          <a class="nav__link" href="admin-usuarios.html">Usuarios</a>
+          <a class="nav__link nav__link--activo" href="admin-horarios.html">Horarios y bloqueos</a>
+          <a class="nav__link" href="admin-reportes.html">Reportes</a>
+          <a class="nav__link" href="admin-notificaciones.html">Notificaciones</a>
+      </nav>
+      <div class="sidebar__pie">
+        <span></span>
+        <a class="boton boton--pequeno" href="../login.html" data-cerrar-sesion>Cerrar sesión</a>
+      </div>
+    </aside>
+    <label for="menu" class="sidebar-fondo" aria-hidden="true"></label>
+    <div>
+      <header class="admin__top">
+        <label for="menu" class="burger" aria-label="Abrir menú">☰</label>
+        <div class="marca">Punto y <span>Sal</span></div>
+      </header>
+      <main class="contenido">
+      <div class="pagina-cab">
+        <div>
+          <h1>Horarios y bloqueos</h1>
+          <p>Cuándo abre el restaurante y en qué periodos no se aceptan reservas.</p>
+        </div>
+      </div>
+
+      <div class="alerta alerta--exito is-hidden" role="status" id="alerta-exito" style="margin-bottom: 14px;"><span></span></div>
+
+      <section class="tarjeta">
+        <div class="pagina-cab" style="margin-bottom: 12px;">
+          <div>
+            <h2>Horarios de atención</h2>
+            <p>Apertura, cierre e intervalo entre turnos por día de la semana.</p>
+          </div>
+          <a class="boton boton--primario" href="#modal-horario" id="btn-nuevo-horario">Nuevo horario</a>
+        </div>
+        <form class="filtros" action="#" method="get" id="filtros-horarios">
+          <div class="field">
+            <label class="field__label" for="hf-dia">Día</label>
+            <select id="hf-dia" class="field__input">
+              <option value="">Todos</option>
+              <option value="1">Lunes</option><option value="2">Martes</option><option value="3">Miércoles</option>
+              <option value="4">Jueves</option><option value="5">Viernes</option><option value="6">Sábado</option><option value="7">Domingo</option>
+            </select>
+          </div>
+          <div class="field">
+            <label class="field__label" for="hf-activo">Estado</label>
+            <select id="hf-activo" class="field__input"><option value="">Todos</option><option value="true">Activos</option><option value="false">Inactivos</option></select>
+          </div>
+        </form>
+        <div class="tabla-wrap">
+          <table class="tabla">
+            <thead><tr><th scope="col">Día</th><th scope="col">Apertura</th><th scope="col">Cierre</th><th scope="col">Intervalo</th><th scope="col">Estado</th><th scope="col">Acciones</th></tr></thead>
+            <tbody id="tb-horarios"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="tarjeta">
+        <div class="pagina-cab" style="margin-bottom: 12px;">
+          <div>
+            <h2>Bloqueos</h2>
+            <p>Periodos sin reservas: para una mesa o para todo el restaurante.</p>
+          </div>
+          <a class="boton boton--primario" href="#modal-bloqueo" id="btn-nuevo-bloqueo">Nuevo bloqueo</a>
+        </div>
+        <form class="filtros" action="#" method="get" id="filtros-bloqueos">
+          <div class="field">
+            <label class="field__label" for="bf-mesa">Mesa</label>
+            <select id="bf-mesa" class="field__input"><option value="">Todas</option></select>
+          </div>
+          <div class="field">
+            <label class="field__label" for="bf-desde">Desde</label>
+            <input id="bf-desde" type="date" class="field__input" />
+          </div>
+          <div class="field">
+            <label class="field__label" for="bf-hasta">Hasta</label>
+            <input id="bf-hasta" type="date" class="field__input" />
+          </div>
+        </form>
+        <div class="tabla-wrap">
+          <table class="tabla">
+            <thead><tr><th scope="col">Mesa</th><th scope="col">Inicio</th><th scope="col">Fin</th><th scope="col">Motivo</th><th scope="col">Acciones</th></tr></thead>
+            <tbody id="tb-bloqueos"></tbody>
+          </table>
+        </div>
+      </section>
+      </main>
+    </div>
+  </div>
+
+  <div class="modal-fondo" id="modal-horario">
+    <div class="modal" role="dialog" aria-modal="true" aria-label="Horario">
+      <header class="modal__cab"><h2>Nuevo horario</h2><a class="modal__x" href="#cerrar" aria-label="Cerrar">×</a></header>
+      <div class="modal__cuerpo">
+        <form class="formulario" action="#" method="post" novalidate>
+          <div class="alerta alerta--error is-hidden" role="alert"><span></span></div>
+          <div class="field">
+            <label class="field__label" for="h-dia">Día de la semana</label>
+            <select id="h-dia" class="field__input">
+              <option value="1">Lunes</option><option value="2">Martes</option><option value="3">Miércoles</option>
+              <option value="4">Jueves</option><option value="5">Viernes</option><option value="6">Sábado</option><option value="7">Domingo</option>
+            </select>
+          </div>
+          <div class="campos-fila">
+            <div class="field">
+              <label class="field__label" for="h-apertura">Apertura</label>
+              <input id="h-apertura" type="time" class="field__input" />
+            </div>
+            <div class="field">
+              <label class="field__label" for="h-cierre">Cierre</label>
+              <input id="h-cierre" type="time" class="field__input" />
+            </div>
+          </div>
+          <div class="field">
+            <label class="field__label" for="h-intervalo">Intervalo entre turnos (minutos)</label>
+            <input id="h-intervalo" type="number" class="field__input" min="1" max="1440" step="1" value="30" />
+          </div>
+          <div class="acciones-form">
+            <a class="boton" href="#cerrar">Cancelar</a>
+            <button type="submit" class="boton boton--primario">Guardar horario</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-fondo" id="modal-bloqueo">
+    <div class="modal" role="dialog" aria-modal="true" aria-label="Bloqueo">
+      <header class="modal__cab"><h2>Nuevo bloqueo</h2><a class="modal__x" href="#cerrar" aria-label="Cerrar">×</a></header>
+      <div class="modal__cuerpo">
+        <form class="formulario" action="#" method="post" novalidate>
+          <div class="alerta alerta--error is-hidden" role="alert"><span></span></div>
+          <div class="field">
+            <label class="field__label" for="b-mesa">Mesa</label>
+            <select id="b-mesa" class="field__input"><option value="">Todas las mesas (bloqueo general)</option></select>
+          </div>
+          <div class="campos-fila">
+            <div class="field">
+              <label class="field__label" for="b-inicio">Inicio</label>
+              <input id="b-inicio" type="datetime-local" class="field__input" />
+            </div>
+            <div class="field">
+              <label class="field__label" for="b-fin">Fin</label>
+              <input id="b-fin" type="datetime-local" class="field__input" />
+            </div>
+          </div>
+          <div class="field">
+            <label class="field__label" for="b-motivo">Motivo</label>
+            <input id="b-motivo" type="text" class="field__input" placeholder="Mantenimiento, evento privado…" maxlength="180" />
+          </div>
+          <div class="acciones-form">
+            <a class="boton" href="#cerrar">Cancelar</a>
+            <button type="submit" class="boton boton--primario">Guardar bloqueo</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-fondo" id="modal-confirmar">
+    <div class="modal" role="dialog" aria-modal="true" aria-label="Confirmar">
+      <header class="modal__cab"><h2>Confirmar</h2><a class="modal__x" href="#cerrar" aria-label="Cerrar">×</a></header>
+      <div class="modal__cuerpo">
+        <p style="color: var(--text-muted);"></p>
+        <form action="#" method="post">
+          <div class="alerta alerta--error is-hidden" role="alert"><span></span></div>
+          <div class="acciones-form">
+            <a class="boton" href="#cerrar">Volver</a>
+            <button type="submit" class="boton boton--peligro">Confirmar</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script src="../js/api.js"></script>
+  <script src="../js/notificaciones.js"></script>
+  <script src="../js/paginacion.js"></script>
+  <script src="../js/admin-horarios.js"></script>
+</body>
+</html>
