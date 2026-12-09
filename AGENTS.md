@@ -5,7 +5,7 @@ Frontend de "Punto y Sal": sitio **estático HTML + CSS + JS** (sin frameworks, 
 ## Cómo correrlo
 
 - Abrir con **VS Code + Live Server** sobre `login.html` (puerto 5500). **Nunca** abrir HTML con doble clic (`file://` rompe CORS).
-- Backend: por defecto el Gateway desplegado `https://pys-gateway.onrender.com`. Para un backend local, define `localStorage.pys_api_url = 'http://localhost:8000'` (ver `docs/conexion-backend.md`). Si el backend no responde, el frontend muestra "No se pudo conectar con el servidor"; la primera petición tras un arranque en Render puede tardar (cold start).
+- Backend: por defecto el Gateway desplegado `https://pys-gateway.onrender.com`. Para un backend local, define `localStorage.pys_api_url = 'http://localhost:8000'` (ver `docs/conexion-backend.md`). Si el backend no responde, el frontend muestra "No pudimos conectarnos con el servicio"; la primera petición tras un arranque en Render puede tardar (cold start).
 - No hay comandos de build ni suites automatizadas. La verificación es manual contra `docs/pruebas-frontend.md` (checklist de pruebas de integración); las capturas van en `docs/evidencias/`.
 
 ## Reglas que rompen el patrón por defecto

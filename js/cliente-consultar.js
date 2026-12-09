@@ -23,7 +23,8 @@ if (API.requerirRol('cliente')) {
   if (codigos.length) {
     const tbody = el('tbody');
     const seccion = el('section', { class: 'tarjeta', style: 'max-width: 720px; margin-top: 16px;' }, [
-      el('h2', { text: 'Reservas hechas desde este navegador' }),
+      el('h2', { text: 'Tus reservas recientes' }),
+      el('p', { class: 'field__help', text: 'Se muestran las que hiciste desde este dispositivo.' }),
       el('div', { class: 'tabla-wrap' }, [
         el('table', { class: 'tabla' }, [
           el('thead', {}, [el('tr', {}, ['Código', 'Fecha y hora', 'Personas', 'Estado'].map((t) => el('th', { scope: 'col', text: t })))]),

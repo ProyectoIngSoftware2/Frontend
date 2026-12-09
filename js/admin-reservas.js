@@ -177,7 +177,7 @@ if (API.requerirRol('administrador')) {
         },
       });
       const nota = dispResultado.querySelector('.disp__nota');
-      if (nota) nota.textContent = 'La disponibilidad es una referencia; el backend vuelve a validar al registrar la reserva.';
+      if (nota) nota.textContent = 'La disponibilidad es una referencia; se vuelve a comprobar al registrar la reserva.';
     } catch (err) {
       dispResultado.replaceChildren();
       API.mostrarError(dispError, err, () => dispBoton.click());

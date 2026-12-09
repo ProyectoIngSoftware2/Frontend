@@ -181,8 +181,8 @@ const API = (() => {
     'Dish not found': 'No se encontró el platillo.',
     'Only cancellation is allowed for clients': 'Solo puedes cancelar la reserva; el restaurante gestiona los demás estados.',
     'Email or identity number already registered': 'Ese correo o número de identidad ya está registrado.',
-    'Database connection failed': 'No hay conexión con la base de datos. Intenta más tarde.',
-    'Internal server error': 'Ocurrió un error en el servidor. Intenta de nuevo.',
+    'Database connection failed': 'El servicio no está disponible en este momento. Intenta de nuevo en unos minutos.',
+    'Internal server error': 'Algo salió mal. Intenta de nuevo en un momento.',
     "Query parameter 'limit' must be an integer": 'El tamaño de página no es válido.',
     "Query parameter 'offset' must be an integer": 'La página solicitada no es válida.',
     "Query parameter 'offset' must be >= 0": 'La página solicitada no es válida.',
@@ -204,6 +204,29 @@ const API = (() => {
     ubicacion: 'Ubicación', nombre: 'Nombre', descripcion: 'Descripción', precio: 'Precio',
   };
 
+  // Motivos de validación de FastAPI/Pydantic (en inglés) en palabras para el usuario.
+  function motivoDeCampo(msg) {
+    const m = String(msg || '').replace(/^Value error, /i, '');
+    if (/field required|missing/i.test(m)) return 'es un dato obligatorio';
+    if (/valid email/i.test(m)) return 'no es un correo válido';
+    let r;
+    if ((r = m.match(/at least (\d+) characters?/i))) return `debe tener al menos ${r[1]} caracteres`;
+    if ((r = m.match(/at most (\d+) characters?/i))) return `no puede tener más de ${r[1]} caracteres`;
+    if (/valid integer/i.test(m)) return 'debe ser un número entero';
+    if (/valid number|valid decimal/i.test(m)) return 'debe ser un número';
+    if ((r = m.match(/greater than or equal to (\d+)/i))) return `debe ser ${r[1]} o más`;
+    if ((r = m.match(/greater than (\d+)/i))) return `debe ser mayor que ${r[1]}`;
+    if ((r = m.match(/less than or equal to (\d+)/i))) return `debe ser ${r[1]} o menos`;
+    if ((r = m.match(/less than (\d+)/i))) return `debe ser menor que ${r[1]}`;
+    if (/valid datetime|valid date/i.test(m)) return 'no es una fecha válida';
+    // Si el mensaje ya viene en español (reglas propias del backend), se respeta.
+    if (/[áéíóúñ¿¡]/i.test(m) || /\b(debe|no puede|es un dato obligatorio|inválid)/i.test(m)) return m;
+    return 'no es válido';
+  }
+
+  // Pistas de que un texto ya está en español (el backend manda en español las reglas de la BD).
+  const PARECE_ESPANOL = /[áéíóúñ¿¡]|\b(la|el|los|las|no|de|del|que|ya|con|una|un|para|debe|se|en|hay|tiene|su|es|por)\b/i;
+
   function mensajeDeError(status, cuerpo) {
     const detail = cuerpo && cuerpo.detail;
     if (Array.isArray(detail)) {
@@ -211,7 +234,7 @@ const API = (() => {
       return detail
         .map((d) => {
           const campo = Array.isArray(d.loc) ? d.loc[d.loc.length - 1] : '';
-          return `${CAMPOS[campo] || campo}: ${d.msg}`;
+          return `${CAMPOS[campo] || 'Un dato'} ${motivoDeCampo(d.msg)}`;
         })
         .join(' · ');
     }
@@ -225,7 +248,8 @@ const API = (() => {
       if (/^Query parameter 'cantidad_personas' must be/.test(detail)) return 'La cantidad de personas debe ser al menos 1.';
       if (/^Query parameter 'duracion_minutos' must be/.test(detail)) return 'La duración debe estar entre 15 y 720 minutos.';
       if (/^Query parameter 'limit' must be between/.test(detail)) return 'El tamaño de página debe estar entre 1 y 200.';
-      return detail; // mensajes de reglas de la BD (ya vienen en español)
+      // Mensajes de reglas de la BD (ya vienen en español); si llega uno en inglés, se usa el genérico.
+      if (PARECE_ESPANOL.test(detail)) return detail;
     }
     switch (status) {
       case 400: return 'La solicitud no es válida.';
@@ -256,8 +280,9 @@ const API = (() => {
         body: cuerpo !== undefined ? JSON.stringify(cuerpo) : undefined,
       });
     } catch {
-      // Servidor apagado o petición bloqueada por CORS.
-      throw new ApiError(0, 'No se pudo conectar con el servidor. Verifica que el backend esté encendido y que CORS_ORIGINS incluya esta página.');
+      // Sin conexión, servidor apagado o petición bloqueada por CORS (el detalle técnico va a la consola).
+      console.warn('[api] No se pudo conectar con', API_BASE_URL);
+      throw new ApiError(0, 'No pudimos conectarnos con el servicio. Revisa tu conexión a internet e intenta de nuevo.');
     }
 
     if (respuesta.status === 204) return null;
