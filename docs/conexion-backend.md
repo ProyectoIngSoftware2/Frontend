@@ -16,7 +16,7 @@
      ```
      (`localStorage.removeItem('pys_api_url')` para volver al despliegue).
    - Sin `CORS_ORIGINS` el Gateway no envía cabeceras CORS y el navegador
-     bloquea todas las peticiones ("No se pudo conectar con el servidor").
+     bloquea todas las peticiones ("No pudimos conectarnos con el servicio").
 2. **Frontend**: abre la carpeta en VS Code y usa **Live Server** sobre `login.html`
    (puerto 5500). No abras los HTML con doble clic (`file://` no pasa CORS).
 3. La URL base se resuelve en `js/api.js`: `window.PYS_API_URL` →

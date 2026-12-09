@@ -28,7 +28,7 @@
       <div class="pagina-cab">
         <div>
           <h1>Consultar reserva</h1>
-          <p>Ingresa el código que recibiste al hacer tu reserva (por ejemplo RES-A1B2-C3D4).</p>
+          <p>Ingresa el código que recibiste al hacer tu reserva (por ejemplo PS-20261209-000016).</p>
         </div>
         
       </div>
@@ -36,14 +36,14 @@
         <form class="formulario" action="cliente-detalle-reserva.html" method="get">
           <div class="field">
           <label class="field__label" for="codigo">Código de reserva</label>
-          <input id="codigo" name="codigo" type="text" class="field__input" placeholder="RES-XXXX-XXXX"  />
+          <input id="codigo" name="codigo" type="text" class="field__input" placeholder="PS-20261209-000016"  />
           
         </div>
           <button type="submit" class="boton boton--primario">Buscar reserva</button>
         </form>
       </section>
       <div style="max-width: 520px; margin-top: 16px;">
-        <div class="alerta"><span>Por ahora solo puedes consultar tus reservas por código; el sistema aún no muestra un listado de reservas anteriores.</span></div>
+        <div class="alerta"><span>Para consultar cualquier reserva, escribe su código arriba.</span></div>
       </div>
   </main>
   <script src="../js/api.js"></script>
