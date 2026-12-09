@@ -31,8 +31,15 @@ El frontend son archivos estáticos: se abren directamente en el navegador.
    git clone https://github.com/ProyectoIngSoftware2/Frontend.git
    cd Frontend
    ```
-2. Asegúrate de que el backend esté corriendo y que el Gateway responda en
-   `http://localhost:8000/docs`.
+2. Asegúrate de que el backend esté disponible: por defecto el frontend usa el
+   Gateway desplegado en `https://pys-gateway.onrender.com` (verifica que responda
+   en `/docs`). Para usar un backend local en `http://localhost:8000`, ejecuta en
+   la consola del navegador antes de iniciar sesión:
+   ```js
+   localStorage.setItem('pys_api_url', 'http://localhost:8000')
+   ```
+   (quita la variable con `localStorage.removeItem('pys_api_url')` para volver al
+   despliegue).
 3. Abre la carpeta en VS Code (`code .`).
 4. Haz clic derecho en `login.html` y elige **Open with Live Server**.
    La aplicación se abrirá en `http://127.0.0.1:5500/login.html`.
@@ -45,7 +52,7 @@ El frontend son archivos estáticos: se abren directamente en el navegador.
 
 | Concepto | Valor |
 |---|---|
-| Punto de entrada único | API Gateway: `http://localhost:8000` |
+| Punto de entrada único | API Gateway: `https://pys-gateway.onrender.com` (despliegue en Render) |
 | Prefijo de las rutas | `/api/v1/` |
 | Autenticación | JWT enviado como `Authorization: Bearer <token>` |
 | Login | `POST /api/v1/auth/login` con `{ "correo", "password" }` |
@@ -56,8 +63,8 @@ Reglas importantes:
 - El frontend **solo** se comunica con el Gateway (puerto 8000). Nunca llama
   directamente a los microservicios (8001 a 8004) ni a la base de datos.
 - El navegador solo puede llamar al backend si el origen del frontend está
-  permitido en la configuración de **CORS** del Gateway. Con Live Server, el
-  origen es `http://127.0.0.1:5500`.
+  permitido en la configuración de **CORS** del Gateway (incluido el desplegado
+  en Render). Con Live Server, el origen es `http://127.0.0.1:5500`.
 - Si el backend responde **401**, la sesión venció o el token no es válido: el
   frontend borra la sesión y regresa al login.
 - Si responde **403**, el usuario no tiene permiso para esa acción.
@@ -156,7 +163,7 @@ nombre (por ejemplo, `Admin/admin-mesas.html` usa `js/admin-mesas.js`).
 
 | Síntoma | Causa probable | Solución |
 |---|---|---|
-| "No se pudo conectar con el servidor" | El backend no está corriendo, o CORS no permite el origen del frontend | Verifica `http://localhost:8000/docs` y que `http://127.0.0.1:5500` esté en la configuración de CORS |
+| "No se pudo conectar con el servidor" | El backend no está corriendo, o CORS no permite el origen del frontend | Verifica `https://pys-gateway.onrender.com/docs` (o tu backend local) y que `http://127.0.0.1:5500` esté en la configuración de CORS |
 | Error 503 "Service unavailable" | El Gateway funciona pero un microservicio está caído | Revisa la terminal del servicio correspondiente |
 | Regresa al login al entrar a una página | No hay sesión, o el token venció | Inicia sesión de nuevo |
 | La página se ve sin estilos | Falta un archivo CSS o la ruta es incorrecta | Revisa que el `<link>` apunte al archivo correcto según la carpeta |

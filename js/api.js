@@ -5,15 +5,23 @@
 //   <script src="../js/api.js"></script>
 //   <script src="../js/admin-reservas.js"></script>
 //
-// - Todas las peticiones van al API Gateway (puerto 8000).
+// - Todas las peticiones van al API Gateway (https://pys-gateway.onrender.com).
 // - Agrega "Authorization: Bearer <token>" automáticamente.
 // - Si el token vence o es inválido (401), cierra la sesión.
 // - Protege páginas por rol y conecta el botón "Cerrar sesión".
 // =====================================================================
 
 const API = (() => {
-  // Cambia esta URL si el Gateway corre en otra máquina o puerto.
-  const API_BASE_URL = 'http://localhost:8000';
+  // URL base del API Gateway (despliegue en Render).
+  // Prioridad: window.PYS_API_URL (si se define en un <script> previo a api.js
+  // o en la consola) > gateway desplegado. Para probar contra un backend local:
+  //   localStorage.setItem('pys_api_url', 'http://localhost:8000')
+  // y borrarlo con localStorage.removeItem('pys_api_url') al volver.
+  const URL_LOCAL = (() => {
+    try { return localStorage.getItem('pys_api_url'); } catch { return null; }
+  })();
+  const API_BASE_URL = (window.PYS_API_URL || URL_LOCAL || 'https://pys-gateway.onrender.com')
+    .replace(/\/+$/, '');
 
   // Las páginas de Admin/ y Cliente/ están una carpeta más adentro.
   const EN_SUBCARPETA = /\/(Admin|Cliente)\//i.test(window.location.pathname);

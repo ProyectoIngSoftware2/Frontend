@@ -2,16 +2,25 @@
 
 ## Cómo correrlo
 
-1. **Backend** (repo `Backend`, rama `development`): en el `.env` de la raíz agrega
-   ```
-   CORS_ORIGINS=http://127.0.0.1:5500,http://localhost:5500
-   ```
-   y levanta todo con `docker compose up --build`. Sin esta variable el Gateway
-   no envía cabeceras CORS y el navegador bloquea todas las peticiones
-   ("No se pudo conectar con el servidor").
+1. **Backend**: por defecto el frontend apunta al Gateway desplegado
+   (`https://pys-gateway.onrender.com`), así que no hace falta levantar nada en
+   local. Para usar el backend local (repo `Backend`, rama `development`):
+   - En el `.env` de la raíz agrega
+     ```
+     CORS_ORIGINS=http://127.0.0.1:5500,http://localhost:5500
+     ```
+     y levanta todo con `docker compose up --build`.
+   - En la consola del navegador, antes de iniciar sesión:
+     ```js
+     localStorage.setItem('pys_api_url', 'http://localhost:8000')
+     ```
+     (`localStorage.removeItem('pys_api_url')` para volver al despliegue).
+   - Sin `CORS_ORIGINS` el Gateway no envía cabeceras CORS y el navegador
+     bloquea todas las peticiones ("No se pudo conectar con el servidor").
 2. **Frontend**: abre la carpeta en VS Code y usa **Live Server** sobre `login.html`
    (puerto 5500). No abras los HTML con doble clic (`file://` no pasa CORS).
-3. Si el Gateway corre en otra máquina/puerto, cambia `API_BASE_URL` en `js/api.js`.
+3. La URL base se resuelve en `js/api.js`: `window.PYS_API_URL` →
+   `localStorage.pys_api_url` → `https://pys-gateway.onrender.com`.
 
 ## Estructura
 
@@ -128,7 +137,7 @@ Reglas:
 | Cliente · Consultar / Detalle | `GET /reservas/{codigo}`, `PATCH` / `DELETE /reservas/{codigo}` |
 | Cliente · Menú | `GET /catalogo/platillos` |
 
-(Todas las rutas van con el prefijo `/api/v1` hacia `http://localhost:8000`.)
+(Todas las rutas van con el prefijo `/api/v1` hacia el Gateway: `https://pys-gateway.onrender.com` por defecto, o `http://localhost:8000` si definiste `pys_api_url`.)
 
 ## Estados de reservas y mesas (revisión S7)
 
